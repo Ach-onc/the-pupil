@@ -31,4 +31,6 @@ In the third phase it fights with your own moves, picked by how often you used t
 
 `python tools/setup.py` fetches three.js and esbuild, `python tools/build.py` makes `index.html`.
 
+The two fighters are human bodies from [MakeHuman](https://static.makehumancommunity.org/) (CC0), and `tools/people.py` cuts their armour and clothes to fit. It needs Blender's Python with the MPFB add-on, but you only have to run it to change how they look.
+
 `tools/bots.py` runs simulated players against the boss for balancing. A bot that always rolls left beats a boss that can't learn nearly every time, and almost never beats the real one.

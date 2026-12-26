@@ -5,7 +5,7 @@ R = pathlib.Path(__file__).resolve().parent.parent
 ESB = R / 'vendor' / ('esbuild.exe' if os.name == 'nt' else 'esbuild')
 def b64(p): return base64.b64encode((R / p).read_bytes()).decode()
 def bundle(entry, minify=True):
-    r = subprocess.run([str(ESB), entry, '--bundle', '--format=iife', '--target=es2022', '--log-level=warning', '--legal-comments=eof'] + (['--minify'] if minify else []),
+    r = subprocess.run([str(ESB), entry, '--bundle', '--format=iife', '--target=es2022', '--log-level=warning', '--loader:.bin=binary', '--legal-comments=eof'] + (['--minify'] if minify else []),
                        cwd=R, capture_output=True, text=True, encoding='utf-8', env={**os.environ, 'NODE_PATH': str(R / 'vendor/node_modules')})
     if r.stderr: print(r.stderr)
     if r.returncode: sys.exit(1)

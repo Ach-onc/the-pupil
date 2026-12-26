@@ -28,6 +28,7 @@ export class Rig {
   turn(r, out) { _e.set(-r[0] * D, this.yaw - r[1] * D, -r[2] * D, 'YXZ'); return out.setFromEuler(_e); }
   // slide: true lets the feet follow the pose exactly (rolls, falls); otherwise they plant and step
   solve(p, dt, slide = false) {
+    this.hold = p.L_ ?? 0;
     const { j, q, d, size: s } = this; q.root.setFromAxisAngle(t1.set(0, 1, 0), this.yaw); this.at(p.hip, j.hips); this.turn(p.hr, q.hips); this.turn(p.cr, q.chest); this.turn(p.hd, q.head);
     j.chest.set(0, d.spine * s, 0).applyQuaternion(q1.copy(q.hips).slerp(q.chest, .5)).add(j.hips); j.neck.set(0, d.chest * s, 0).applyQuaternion(q.chest).add(j.chest); j.head.set(0, d.neck * s, d.neck * -.15 * s).applyQuaternion(q1.copy(q.chest).slerp(q.head, .6)).add(j.neck);
     j.shR.set(d.shoulder * s, d.chest * .80 * s, 0).applyQuaternion(q.chest).add(j.chest); j.shL.set(-d.shoulder * s, d.chest * .80 * s, 0).applyQuaternion(q.chest).add(j.chest);
