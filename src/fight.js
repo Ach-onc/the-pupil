@@ -2,6 +2,8 @@
 import { Vector3 as V } from 'three';
 import { Rig, HUMAN, PUPIL, STANCE, sample, mixPose, copyPose, pose } from './rig.js';
 import { YOU, PUPILS, GUARD, ROLL, STEP } from './moves.js'; import { FOUR, GUARD2, ALL } from './moves2.js'; import { Learner } from './learn.js';
+// where the breakable pillars stand, inside the arena
+export const PILLARS = [[-9, -14], [10, -13], [-17, -3], [17, 0], [-13, 11], [13, 12], [1, 20]], THICK = .72;
 export const TICK = 1 / 120, ARENA = 25, FLASKS = 4, HEAL = 58, PHASES = [{ hp: 1150, posture: 100, size: 1.75 }, { hp: 1350, posture: 120, size: 1.75 }, { hp: 850, posture: 85, size: 1.04 }];
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), ease = t => t * t * (3 - 2 * t), RAD = Math.PI / 180;
 export const rng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -36,7 +38,7 @@ class Fighter {
 export class Fight {
   constructor(o = {}) { this.R = rng(o.seed ?? (Math.random() * 1e9)); this.lite = !!o.lite; this.events = []; this.time = 0; this.stop = 0; this.shots = []; this.learn = o.learn || new Learner(); if (o.dumb) this.learn.knows = () => 0; this.stats = { hitsTaken: 0, parries: 0, dodges: 0, heals: 0, dealt: 0, breaks: 0, by: {} }; this.reset(o.phase || 0); }
   reset(phase = 0) {
-    const y = this.you = new Fighter(1, HUMAN, 2), b = this.boss = new Fighter(PHASES[phase].size, PUPIL, 4); Object.assign(y, { hp: 100, max: 100, st: 100, flasks: FLASKS, buf: null, bufT: 0, stWait: 0, combo: 0, base: STANCE, safe: 0, deadT: 0 }); Object.assign(b, { wait: 1.6, strafe: 1, strafeT: 0, chain: 0, last: '', base: GUARD, plan: null, greedHits: 0, posture: 0, postWait: 0 }); y.pos.set(0, 0, 9); y.yaw = 0; b.pos.set(0, 0, -3); b.yaw = Math.PI; this.shots.length = 0; this.over = null; this.phase = -1; this.enter(phase);
+    const y = this.you = new Fighter(1, HUMAN, 2), b = this.boss = new Fighter(PHASES[phase].size, PUPIL, 4); Object.assign(y, { hp: 100, max: 100, st: 100, flasks: FLASKS, buf: null, bufT: 0, stWait: 0, combo: 0, base: STANCE, safe: 0, deadT: 0 }); Object.assign(b, { wait: 1.6, strafe: 1, strafeT: 0, chain: 0, last: '', base: GUARD, plan: null, greedHits: 0, posture: 0, postWait: 0 }); y.pos.set(0, 0, 9); y.yaw = 0; b.pos.set(0, 0, -3); b.yaw = Math.PI; this.pillars = PILLARS.map(([x, z]) => ({ x, z, up: true })); this.shots.length = 0; this.over = null; this.phase = -1; this.enter(phase);
   }
   enter(p) { this.phase = p; const b = this.boss, P = PHASES[p]; b.hp = b.max = P.hp; b.posture = 0; b.maxPosture = P.posture; b.base = p === 1 ? GUARD2 : GUARD; b.slowTell = 0; b.drank = false; if (p === 2) b.base = pose({}); this.rigSize = P.size; if (!this.changing) b.rig.size = P.size; }
   say(k, o = {}) { this.events.push({ k, ...o }); }
@@ -46,10 +48,20 @@ export class Fight {
   tick(inp) {
     const dt = TICK; if (this.stop > 0) { this.stop -= dt; if (inp.press) { this.you.buf = inp.press; this.you.bufT = .3; } return; } this.time += dt;
     this.stepYou(dt, inp); this.stepBoss(dt); this.apart(); const y = this.you, b = this.boss, hot = b.move?.hit?.length || y.move?.hit?.length; if (!this.lite || hot || y.blend < 1) { y.animate(dt); b.animate(dt); } else { y.clock += dt; b.clock += dt; }
-    this.strikes(dt); this.flying(dt);
+    this.strikes(dt); this.flying(dt); this.knock(dt);
     for (const [k, on] of this.learn.update()) this.say(on ? 'learn' : 'forget', { lesson: k });
   }
   apart() { const y = this.you, b = this.boss, r = .34 + .42 * b.rig.size; const dx = y.pos.x - b.pos.x, dz = y.pos.z - b.pos.z, d = Math.hypot(dx, dz) || 1e-3; if (d < r && b.pos.y < 1.2 && y.kind !== 'roll') { const k = (r - d) / d; y.pos.x += dx * k; y.pos.z += dz * k; } else if (d < r * .7 && b.pos.y < 1.2) { const k = (r * .7 - d) / d; y.pos.x += dx * k; y.pos.z += dz * k; } for (const f of [y, b]) { const l = Math.hypot(f.pos.x, f.pos.z), m = ARENA - (f === b ? 1 : 0); if (l > m) { f.pos.x *= m / l; f.pos.z *= m / l; } } }
+
+  // pillars stop you, and stop flying cuts, but the boss's swings go straight through them
+  knock() {
+    const y = this.you, b = this.boss, big = b.rig.size > 1.3, m = b.move, hot = big && b.kind === 'move' && m.hit?.length && m.id !== 'broken', cut = hot && m.hit.findIndex(h => b.t >= h[0] - .05 && b.t <= h[1] + .05);
+    for (const p of this.pillars) { if (!p.up) continue; for (const f of [y, b]) { const r = THICK + (f === b ? .34 * b.rig.size : .28), dx = f.pos.x - p.x, dz = f.pos.z - p.z, d = Math.hypot(dx, dz) || 1e-3; if (d >= r) continue; if (f === b && hot) { this.smash(p, -dx / d, -dz / d, 1.6); break; } f.pos.x += dx / d * (r - d); f.pos.z += dz / d * (r - d); } if (!p.up) continue;
+      if (hot && cut >= 0) { const who = m.whoAt ? m.whoAt[cut] : m.who || [1], B = b.blades(), lo = (this.lo ||= new V()).set(p.x, 0, p.z), hi = (this.hi ||= new V()).set(p.x, 5.2, p.z), at = this.pa ||= new V(); for (const w of who) if (segments(B[w - 1][0], B[w - 1][1], lo, hi, at) < THICK * .8) { const was = b.edgeWas ||= new V(), dx = B[w - 1][1].x - was.x, dz = B[w - 1][1].z - was.z, l = Math.hypot(dx, dz); if (l > .01 && l < 2) this.smash(p, dx / l, dz / l, clamp(at.y, .5, 4)); else this.smash(p, -Math.sin(b.yaw), -Math.cos(b.yaw), clamp(at.y, .5, 4)); break; } }
+      if (p.up) for (const s of this.shots) { const d = Math.hypot(s.x - p.x, s.z - p.z); if (s.type === 'wave' && d < s.r + THICK) { s.dead = true; this.smash(p, s.dx, s.dz, 1.2); break; } if (s.type === 'burst' && Math.abs(d - s.r) < .4) { this.smash(p, (p.x - s.x) / d, (p.z - s.z) / d, 1); break; } } }
+    if (hot) (b.edgeWas ||= new V()).copy(b.blades()[(m.who?.[0] || 1) - 1][1]); if (this.shots.some(s => s.dead)) this.shots = this.shots.filter(s => !s.dead);
+  }
+  smash(p, dx, dz, y) { p.up = false; this.say('smash', { i: this.pillars.indexOf(p), x: p.x, z: p.z, dx, dz, y }); }
 
   // ------------------------------------------------------------ you
   stepYou(dt, inp) {

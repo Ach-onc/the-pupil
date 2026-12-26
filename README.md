@@ -27,9 +27,13 @@ It can be wrong. Stop doing the thing and the eye closes again, or fake a habit 
 
 In the third phase it fights with your own moves, picked by how often you used them.
 
+The pillars stop you and block its flying cuts, but only once. Its sword goes straight through them.
+
 ## Building
 
-`python tools/setup.py` fetches three.js and esbuild, `python tools/build.py` makes `index.html`.
+`python tools/setup.py` fetches three.js, Jolt Physics, Effekseer and esbuild, `python tools/build.py` makes `index.html`. The libraries go in `vendor/`, or in a `downloads` folder next to the project if there is one.
+
+Falling stone and bodies use [Jolt Physics](https://github.com/jrouwe/JoltPhysics.js) and the hit effects use [Effekseer](https://effekseer.github.io/en/), both MIT licensed (see `THIRD_PARTY.txt`). The effects are written in `tools/effects.py`. To change them, run `python tools/setup.py --effects` once to get the Effekseer editor (Windows).
 
 The two fighters are human bodies from [MakeHuman](https://static.makehumancommunity.org/) (CC0), and `tools/people.py` cuts their armour and clothes to fit. It needs Blender's Python with the MPFB add-on, but you only have to run it to change how they look.
 
