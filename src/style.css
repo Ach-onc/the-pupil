@@ -1,2 +1,20 @@
-html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d14; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #e9e2d6; font: 18px/1.5 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif; user-select: none; }
 canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+#hud, #title, #end, #toast { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .6s; }
+#hud.on, #title.on, #end.on, #toast.on { opacity: 1; }
+.bar { position: relative; height: 10px; background: #0009; box-shadow: 0 0 0 1px #e9e2d62e; overflow: hidden; }
+.bar i { position: absolute; inset: 0; transform-origin: left; }
+.you { position: absolute; left: 40px; top: 34px; width: min(330px, 34vw); }
+.life #hp { background: #a5141c; } .ghost { background: #d9b45c; } .stam { height: 6px; margin-top: 7px; width: 78%; } #st { background: #6f9d86; }
+#flasks { display: flex; gap: 8px; margin-top: 14px; } #flasks i { width: 11px; height: 17px; border-radius: 3px 3px 6px 6px; box-shadow: inset 0 0 0 1.5px #e9e2d666; } #flasks i.full { background: #ffb13d; box-shadow: 0 0 12px #ff9a2a88; }
+.boss { position: absolute; left: 50%; bottom: 46px; width: min(760px, 70vw); transform: translateX(-50%); transition: opacity .5s; } .hidden-boss .boss { opacity: 0; }
+.boss .name { margin-bottom: 6px; font-size: 20px; text-shadow: 0 1px 6px #000; } #bhp { background: #c9bfae; } .boss .ghost { background: #a5141c; } .posture { height: 4px; margin-top: 5px; background: #0006; box-shadow: none; } #post { background: #e0a23c; }
+#knew { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); color: #ffbe55; font-size: 24px; font-style: italic; opacity: 0; text-shadow: 0 0 18px #000, 0 0 6px #000; }
+#dot { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; }
+#toast { top: auto; bottom: 23%; text-align: center; text-shadow: 0 0 20px #000, 0 1px 5px #000; transition-duration: .35s; } #toast b { display: block; font-size: 30px; font-weight: 400; } #toast span { color: #c8bfb0; } #toast.gold b { color: #ffc25e; }
+#title h1 { position: absolute; left: 7vw; top: 24vh; margin: 0; font-size: clamp(56px, 9vw, 132px); font-weight: 400; line-height: 1; letter-spacing: -.02em; text-shadow: 0 0 40px #0008; } #title p { position: absolute; left: 7.4vw; top: calc(24vh + clamp(64px, 10vw, 150px)); margin: 0; font-size: 21px; color: #cfc6b8; text-shadow: 0 0 12px #000; }
+#menu { position: fixed; left: 7vw; bottom: 12vh; display: none; flex-direction: column; align-items: flex-start; gap: 4px; } #menu.on { display: flex; }
+button { font: inherit; font-size: 23px; color: #d8d0c2; background: none; border: 0; padding: 6px 14px 6px 12px; border-left: 2px solid transparent; cursor: pointer; text-align: left; text-shadow: 0 0 10px #000, 0 0 4px #000; } button:hover, button:focus { outline: none; color: #fff; border-left-color: #ffb13d; }
+#menu[data-kind=pause], #menu[data-kind=lost], #menu[data-kind=won] { left: 50%; transform: translateX(-50%); align-items: center; } #menu:not([data-kind=title]) button { text-align: center; } #menu[data-kind=pause] { bottom: 36vh; padding: 26px 40px; background: #06070bd0; }
+#end { text-align: center; padding-top: 17vh; background: radial-gradient(closest-side, #000b, #0000); } #end h2 { margin: 0 0 8px; font-size: clamp(40px, 6vw, 78px); font-weight: 400; } #end p { margin: 2px; } .dim { color: #aca393; padding-top: 14px; } .know { color: #ffc25e; font-size: 21px; }
+#panel { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; min-width: min(520px, 86vw); padding: 28px 38px; background: #06070be8; } #panel.on { display: block; } #panel h2 { margin: 0 0 12px; font-weight: 400; font-size: 32px; } #panel td, #panel th { padding: 4px 26px 4px 0; text-align: left; font-weight: 400; } #panel th { color: #aca393; } #panel label { display: flex; justify-content: space-between; gap: 30px; margin: 10px 0; } #panel .back { margin-top: 12px; } input[type=range] { accent-color: #ffb13d; width: 220px; }

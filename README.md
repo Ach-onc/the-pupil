@@ -1,5 +1,34 @@
 # The Pupil
 
-One boss fight. It watches how you play, and it learns.
+One boss fight, in the browser. The boss watches how you play and learns your habits, then uses them against you.
 
-Work in progress.
+![Title screen and the three phases](docs/phases.jpg)
+
+## Play
+
+Download the repo and open `index.html`, or on Windows double-click `Play The Pupil.bat`. It works offline.
+
+| | Keyboard | Controller |
+|---|---|---|
+| Move | WASD | Left stick |
+| Light / heavy attack | Left / right click | RB / RT |
+| Roll / run | Space / Shift | Tap B / hold B |
+| Parry | Q | LB |
+| Drink | E | X |
+| Lock on | Tab | Right stick |
+
+A red glint on the blade means that attack can't be parried.
+
+## How it learns
+
+The mask has nine closed eyes, one per habit: rolling left, right, back or in, dodging early, drinking when hurt, getting greedy, relying on parries, and staying far away. When it's sure about one, that eye opens and it starts planning around it. If you always roll left, it will stab the spot where you land.
+
+It can be wrong. Stop doing the thing and the eye closes again, or fake a habit on purpose and punish it for believing you. It remembers you between attempts unless you tell it to forget.
+
+In the third phase it fights with your own moves, picked by how often you used them.
+
+## Building
+
+`python tools/setup.py` fetches three.js and esbuild, `python tools/build.py` makes `index.html`.
+
+`tools/bots.py` runs simulated players against the boss for balancing. A bot that always rolls left beats a boss that can't learn nearly every time, and almost never beats the real one.

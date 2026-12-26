@@ -1,0 +1,24 @@
+"""Plays the real page and checks the whole loop:  python tools/test_game.py [flow live]"""
+from pw import *
+bad = []
+def ok(name, cond, info=''): print('ok  ' if cond else 'FAIL', name, info, flush=True); bad.append(name) if not cond else None
+STEP = "([n,i])=>{G.manual=true;for(let k=0;k<n;k++)G.frame(1/60,{x:0,y:0,lookX:0,lookY:0,press:null,...i})}"
+LIT = "()=>{const c=document.getElementById('c'),d=document.createElement('canvas');d.width=64;d.height=36;G.frame(0,{x:0,y:0});const x=d.getContext('2d');x.drawImage(c,0,0,64,36);const p=x.getImageData(0,0,64,36).data;let s=0;for(let i=0;i<p.length;i+=4)s+=p[i]+p[i+1]+p[i+2];return s/64/36/3}"
+def flow():
+    with Page(960, 540) as p:
+        st = lambda n, **i: p.evaluate(STEP, [n, i]); g = lambda e: p.evaluate('()=>' + e); p.wait_for_function('window.ready'); st(30); ok('title is lit', g('G.state') == 'title' and p.evaluate(LIT) > 15, round(p.evaluate(LIT)))
+        p.click('#menu button:has-text("Controls")'); ok('controls open', p.is_visible('#panel table')); p.keyboard.press('Escape'); ok('and close again', p.is_visible('#menu')); p.click('#menu button:has-text("Settings")'); p.fill('#panel input[name=vol]', '0.3'); p.click('#panel .back'); ok('settings are kept', '0.3' in g('localStorage.pupil'))
+        p.click('#menu button:has-text("Fight")'); st(60); z = g('G.fight.you.pos.z'); st(60, y=1); ok('W walks towards the boss', g('G.fight.you.pos.z') < z - 2); a = g('G.fight.you.pos.x'); st(40, x=1); ok('D walks right', g('G.fight.you.pos.x') > a + 1)
+        for k in ('light', 'heavy', 'roll', 'parry', 'heal'): st(1, press=k); s = g('G.fight.you.kind+" "+(G.fight.you.move?.id||"")'); ok(k + ' does something', s != 'free ', s); g('(()=>{G.fight.you.hp=100})()'); st(100)
+        p.keyboard.press('Escape'); t = g('G.fight.time'); st(30); ok('escape pauses', g('G.state') == 'pause' and g('G.fight.time') == t); p.click('#menu button:has-text("Keep fighting")'); st(5); ok('and carries on', g('G.state') == 'play' and g('G.fight.time') > t)
+        for ph in (1, 2):
+            g('(()=>{G.fight.you.safe=99;G.fight.hurtBoss(99999,0,G.fight.boss.rig.j.chest,"light")})()'); st(420); ok(f'phase {ph + 1} starts', g('G.fight.phase') == ph and not g('!!G.fight.changing')); ok('and is lit', p.evaluate(LIT) > 12, round(p.evaluate(LIT))); p.screenshot(path=str(ROOT / f'shots/t_phase{ph + 1}.png'))
+        g('(()=>{G.fight.you.safe=99;G.fight.hurtBoss(99999,0,G.fight.boss.rig.j.chest,"light")})()'); st(200); ok('beating it counts', g('G.fight.over') == 'won' and g('G.save.wins') == 1); p.wait_for_timeout(4600); st(60); ok('win screen', p.is_visible('#end.on') and not p.is_visible('#toast.on') and 'lesson is over' in p.inner_text('#end')); p.screenshot(path=str(ROOT / 'shots/t_won.png'))
+        p.click('#menu button:has-text("Leave")'); p.wait_for_timeout(900); st(60); ok('back at the title, phases unlocked', p.is_visible('#menu button:has-text("third phase")') and p.evaluate(LIT) > 15); p.click('#menu button:has-text("third phase")'); p.wait_for_timeout(900); st(200); ok('starts at phase three', g('G.fight.phase') == 2 and p.evaluate(LIT) > 12, round(p.evaluate(LIT)))
+        g('(()=>{G.fight.you.safe=0;G.fight.you.kind="free";G.fight.hurtYou(999,{id:"test"})})()'); st(120); p.wait_for_timeout(3000); st(60); ok('death screen', 'seen enough' in p.inner_text('#end')); p.screenshot(path=str(ROOT / 'shots/t_lost.png')); p.click('#menu button:has-text("Again")'); p.wait_for_timeout(900); st(60); ok('try again works', g('G.state') == 'play' and g('G.fight.you.hp') > 50); m = p.errors; ok('no errors', not m, m[:3])
+def live(weak=False):
+    with Page(1920, 1080, weak=weak) as p:
+        p.wait_for_function('window.ready'); p.wait_for_timeout(1500); p.click('#menu button:has-text("Fight")'); p.wait_for_timeout(1500)
+        r = p.evaluate("""async()=>{G.fight.you.max=1e6;G.fight.you.hp=1e6;const d=[];let l=performance.now();const K=['KeyW','KeyA','KeyD'];const t0=l;await new Promise(done=>{const f=t=>{const n=performance.now();d.push(n-l);l=n;if(d.length%50==0){for(const k of K)dispatchEvent(new KeyboardEvent('keyup',{code:k}));dispatchEvent(new KeyboardEvent('keydown',{code:K[(d.length/50)%3]}))}if(d.length%70==0)dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));n-t0>15000?done():requestAnimationFrame(f)};requestAnimationFrame(f)});d.sort((a,b)=>a-b);return{fps:Math.round(1000/(d.reduce((a,b)=>a+b)/d.length)),p99:+d[d.length*.99|0].toFixed(1),worst:+d.at(-1).toFixed(1),scale:G.scale,calls:G.info().calls,gl:document.createElement('canvas').getContext('webgl2').getExtension('WEBGL_debug_renderer_info')?'':''}}"""); ok('runs live' + (' on the weak chip' if weak else ''), r['fps'] > (30 if weak else 60), r)
+for n in sys.argv[1:] or ['flow', 'live']: print(f'[{n}]'); live(True) if n == 'weak' else globals()[n]()
+print(len(bad), 'failed'); sys.exit(bool(bad))
