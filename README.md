@@ -41,11 +41,11 @@ Every time he changes he also gets attacks he didn't have before, and he opens w
 ![The eye beam, the ring of eyes, the blackout and the collapse](docs/attacks.jpg)
 
 - **Phase two:** a beam from his eye that burns a line across the floor (the line goes up a moment later), the burning ring off his back thrown like a boomerang, a circle of eyes that fire one after the other, a four-blade spin that walks you down, and three walls of fire you can only roll through.
-- **Phase three:** the lights go out and you only see his eye, five shadows of him cut from all sides, two rings of fire close in on you, the dead sun drops on the arena, and a pull that drags you in before it bursts. Breaking his stance stops the pull.
+- **Phase three:** the lights go out and you only see his eye, five shadows of him cut from all sides, two rings of fire close in on you, the dead sun drops on the arena, and a pull that drags you in before it bursts (breaking his stance stops it). His cuts leave the blade and fly at you, columns of light follow your steps, a shadow repeats every cut he makes a moment later, and he jumps out of sight and comes down on the circle around your feet.
 
 A roll makes you untouchable for its first 0.4 seconds, a backstep for a quarter of a second. Some of his attacks count on you knowing that.
 
-He arrives by jumping out of the eclipse, and a short scene plays between phases. First he goes up to the six eyes in the sky and cuts them open, riding his blade down through one side and then the other. Later he tears off the arms he grew, puts out the eclipse and takes its place. There is a lot of blood. Hold the roll button to skip all of it.
+He arrives by jumping out of the eclipse, and a short scene plays between phases. First he goes up to the six eyes in the sky and cuts them open, riding his blade down through one side and then the other. Later he tears off the arms he grew, which takes him a few tries, puts out the eclipse and takes its place. There is a lot of blood. Hold the roll button to skip all of it.
 
 If you win, you get to dance.
 

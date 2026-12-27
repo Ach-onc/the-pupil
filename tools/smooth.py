@@ -8,10 +8,10 @@ with Page(1920, 1080, weak=weak) as p:
     p.evaluate('()=>{const f=G.fight;f.you.max=f.you.hp=1e6;f.boss.opener=null;f.boss.wait=99}')
     if what == 'scenes':
         for i in (1, 2):
-            t = now(); p.evaluate('()=>{const f=G.fight;f.boss.wait=99;f.you.safe=99;f.hurtBoss(99999,0,f.boss.rig.j.chest,"light")}'); p.wait_for_timeout(16500); print(f'scene {i}: worst frame, worst 2%', worst(t), 'music', p.evaluate('t=>M.map(m=>[m[0],m[1],Math.round(m[2]-t)])', t), 'phase', p.evaluate('G.fight.phase+1'), flush=True); p.evaluate('()=>{M.length=0;G.fight.boss.opener=null;G.fight.boss.wait=99}')
+            t = now(); p.evaluate('()=>{const f=G.fight;f.boss.wait=99;f.you.safe=99;f.hurtBoss(99999,0,f.boss.rig.j.chest,"light")}'); p.wait_for_timeout(20000); print(f'scene {i}: worst frame, worst 2%', worst(t), 'music', p.evaluate('t=>M.map(m=>[m[0],m[1],Math.round(m[2]-t)])', t), 'phase', p.evaluate('G.fight.phase+1'), flush=True); p.evaluate('()=>{M.length=0;G.fight.boss.opener=null;G.fight.boss.wait=99}')
     else:
         for r in range(2):
-            for m in (('gaze', 'halo', 'stares', 'tide', 'cyclone') if what == '1' else ('blackout', 'shades', 'noose', 'nightfall', 'collapse')):
+            for m in (('gaze', 'halo', 'stares', 'tide', 'cyclone') if what == '1' else ('blackout', 'shades', 'noose', 'nightfall', 'collapse', 'crescents', 'flares', 'echo', 'plunge')):
                 t = now(); p.evaluate('m=>{const f=G.fight,b=f.boss;b.free();b.wait=99;b.chain=0;f.shots.length=0;b.pos.set(0,0,-3);f.you.free();f.you.pos.set(0,0,5);f.you.hp=1e6;f.swing(m,.16);b.chain=0}', m)
                 for _ in range(10): p.wait_for_timeout(300 if r else 480); p.evaluate('()=>{G.fight.boss.wait=99;G.fight.boss.chain=0}')
                 print(['first', 'again'][r], m.ljust(10), 'worst frame, worst 2%', worst(t), flush=True)

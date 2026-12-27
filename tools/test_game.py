@@ -23,20 +23,26 @@ def flow():
         ok('the rubble comes to rest on the floor', g('G.crash.pillars[1].bodies.every(b=>{const y=b.b.GetPosition().GetY();return y>-.1&&y<2.5})') and g('G.crash.pillars[1].bodies.filter(b=>b.b.IsActive()).length') < 6, g('G.crash.pillars[1].bodies.map(b=>[+b.b.GetPosition().GetY().toFixed(2),+b.b.IsActive()]).filter(b=>b[1]||b[0]<0||b[0]>2)')); g('(()=>{G.fight.boss.wait=1})()')
         bad_cam = g('(()=>{const f=G.fight,p=f.pillars[3];f.boss.wait=99;f.boss.pos.set(p.x,0,p.z-9);let n=0;for(let i=0;i<1200;i++){f.you.pos.set(p.x-1.2+i*.002,0,p.z-3);G.frame(1/240,{x:0,y:0,lookX:0,lookY:0,press:null});if(!G.cam.position.toArray().every(Number.isFinite)||!G.cam.matrixWorld.elements.every(Number.isFinite))n++}return n})()'); ok('the camera survives passing a pillar', bad_cam == 0 and p.evaluate(LIT) > 12, bad_cam); g('(()=>{G.fight.boss.wait=1})()')
         m = p.errors; ok('no errors', not m, m[:3])
+# each big attack of a phase on the real page
+def fairly(p, st, g):
+    def power(i, n):   # each big attack on the real page: something shows, nothing is left behind
+        g('(()=>{const f=G.fight,b=f.boss,y=f.you;b.free();b.wait=99;b.chain=0;f.shots.length=0;y.free();y.hp=100;y.safe=1e9;b.pos.set(0,0,-3);y.pos.set(0,0,5)})()'); st(3); g(f'G.fight.swing("{i}",.16)'); seen = 0; dark = 0
+        for _ in range(n // 6): g('(()=>{G.fight.boss.chain=0;G.fight.boss.wait=99})()'); st(6); seen = max(seen, g('G.powers.all.filter(m=>m.visible).length+[...G.fx.rings,...G.fx.waves].filter(m=>m.visible).length')); dark = max(dark, g('G.post.u.black.value'))
+        return [i, seen, round(dark, 2), g('G.powers.all.filter(m=>m.visible).length+G.fight.shots.length'), round(g('G.post.u.black.value'), 2)]
+    def fair(): r = [power(i, 420) for i in (('gaze', 'halo', 'stares', 'tide', 'cyclone') if g('G.fight.phase') == 1 else ('blackout', 'shades', 'noose', 'nightfall', 'collapse', 'crescents', 'flares', 'echo', 'plunge'))]; ok('his new attacks show up and clean up', all(x[1] > 0 and x[3] == 0 and x[4] < .1 and (x[0] != 'blackout' or x[2] > .9) for x in r), r); g('(()=>{G.fight.you.safe=0;G.fight.boss.wait=1})()')
+    return fair
 # the second half: from the first phase to the end, winning, losing and trying again
 def phases():
     with Page(960, 540) as p:
         st = lambda n, **i: p.evaluate(STEP, [n, i]); g = lambda e: p.evaluate('()=>' + e); p.wait_for_function('window.ready'); st(30); p.click('#menu button:has-text("Fight")'); st(65); st(65, hold=True); st(100); up = 'G.fight.pillars.filter(p=>p.up).length'; g('(()=>{G.fight.you.safe=99;G.fight.boss.wait=99})()')
         song = lambda: g('(()=>{const s=G.sound,p=s.playing;return [s.now,p&&p.n,p&&p.src.length,p&&+p.hot.gain.value.toFixed(2)]})()')
-        def power(i, n):   # each big attack on the real page: something shows, nothing is left behind
-            g('(()=>{const f=G.fight,b=f.boss,y=f.you;b.free();b.wait=99;b.chain=0;f.shots.length=0;y.free();y.hp=100;y.safe=1e9;b.pos.set(0,0,-3);y.pos.set(0,0,5)})()'); st(3); g(f'G.fight.swing("{i}",.16)'); seen = 0; dark = 0
-            for _ in range(n // 6): g('(()=>{G.fight.boss.chain=0;G.fight.boss.wait=99})()'); st(6); seen = max(seen, g('G.powers.all.filter(m=>m.visible).length+G.fx.rings.filter(m=>m.visible).length')); dark = max(dark, g('G.post.u.black.value'))
-            return [i, seen, round(dark, 2), g('G.powers.all.filter(m=>m.visible).length+G.fight.shots.length'), round(g('G.post.u.black.value'), 2)]
-        def fair(): r = [power(i, 420) for i in (('gaze', 'halo', 'stares', 'tide', 'cyclone') if g('G.fight.phase') == 1 else ('blackout', 'shades', 'noose', 'nightfall', 'collapse'))]; ok('his new attacks show up and clean up', all(x[1] > 0 and x[3] == 0 and x[4] < .1 and (x[0] != 'blackout' or x[2] > .9) for x in r), r); g('(()=>{G.fight.you.safe=0;G.fight.boss.wait=1})()')
+        fair = fairly(p, st, g)
         p.wait_for_function('G.sound.playing', timeout=15000); p.wait_for_timeout(300); s = song(); ok('phase one has its own music', s[:3] == ['one', 'one', 2], s)
         for ph in (1, 2):
             g('(()=>{G.fight.you.safe=99;G.fight.you.hp=20;G.fight.you.flasks=0;G.fight.you.blue=0;G.fight.hurtBoss(99999,0,G.fight.boss.rig.j.chest,"light")})()'); st(150); s = [g('document.body.classList.contains("cine")'), g('G.fight.phase'), round(g('G.fight.changing?.t??-1'), 2)]; ok('a scene plays first', s[:2] == [True, ph - 1] and 1.2 < s[2] < 5, s); (st(30), st(80, hold=True)) if ph == 2 else st(700); st(100); ok('your health carries over, the pots are full again', g('G.fight.you.hp') <= 20 and g('G.fight.you.flasks') == 4 and g('G.fight.you.blue') == 4, g('G.fight.you.hp')); g('(()=>{G.fight.you.hp=100})()'); ok(f'phase {ph + 1} starts', g('G.fight.phase') == ph and not g('!!G.fight.changing')); ok('and is lit', p.evaluate(LIT) > 12, round(p.evaluate(LIT))); p.wait_for_timeout(300); s = song(); ok('and so does this one', s[:3] == [['two', 'three'][ph - 1]] * 2 + [2], s); p.screenshot(path=str(ROOT / f'shots/t_phase{ph + 1}.png')); ph == 1 and fair()
-        fair()
+def dark():
+    with Page(960, 540) as p:
+        st = lambda n, **i: p.evaluate(STEP, [n, i]); g = lambda e: p.evaluate('()=>' + e); p.wait_for_function('window.ready'); st(30); g('G.begin(2)'); p.wait_for_timeout(900); st(30); fairly(p, st, g)(); ok('no errors', not p.errors, p.errors[:3])
 # winning, dancing, dying and trying again
 def end():
     with Page(960, 540) as p:
@@ -48,5 +54,5 @@ def live(weak=False, phase=0):
     with Page(1920, 1080, weak=weak) as p:
         p.wait_for_function('window.ready'); p.wait_for_timeout(1500); p.click('#menu button:has-text("Fight")') if not phase else p.evaluate('n=>G.begin(n)', phase); p.wait_for_timeout(14000 if weak else 1500)
         r = p.evaluate("""async()=>{G.save.cap=1000;G.fight.you.max=1e6;G.fight.you.hp=1e6;const d=[];let l=performance.now();const K=['KeyW','KeyA','KeyD'];const t0=l,n0=G.drawn;await new Promise(done=>{const f=t=>{const n=performance.now();d.push(n-l);l=n;if(d.length%50==0){for(const k of K)dispatchEvent(new KeyboardEvent('keyup',{code:k}));dispatchEvent(new KeyboardEvent('keydown',{code:K[(d.length/50)%3]}))}if(d.length%150==0){const i=G.fight.pillars.findIndex(p=>p.up);if(i>=0)G.fight.smash(G.fight.pillars[i],.7,.7,2)}if(d.length%70==0)dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));n-t0>15000?done():requestAnimationFrame(f)};requestAnimationFrame(f)});d.sort((a,b)=>a-b);return{load:window.readyAt,fps:Math.round((G.drawn-n0)/((performance.now()-t0)/1000)),lite:!!G.post.lite,p99:+d[d.length*.99|0].toFixed(1),worst:+d.at(-1).toFixed(1),scale:G.scale,calls:G.info().calls,gl:document.createElement('canvas').getContext('webgl2').getExtension('WEBGL_debug_renderer_info')?'':''}}"""); ok('runs live' + (' on the weak chip' if weak else ''), r['fps'] > (30 if weak else 60), r)
-for n in sys.argv[1:] or ['flow', 'phases', 'end', 'live']: print(f'[{n}]'); live(True, int(n[4:] or 0)) if n.startswith('weak') else live(False, int(n[4:] or 0)) if n.startswith('live') else globals()[n]()
+for n in sys.argv[1:] or ['flow', 'phases', 'dark', 'end', 'live']: print(f'[{n}]'); live(True, int(n[4:] or 0)) if n.startswith('weak') else live(False, int(n[4:] or 0)) if n.startswith('live') else globals()[n]()
 print(len(bad), 'failed'); sys.exit(bool(bad))
