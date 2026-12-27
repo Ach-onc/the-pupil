@@ -16,7 +16,8 @@ Download the repo and open `index.html`, or on Windows double-click `Play The Pu
 | Jump | F | A |
 | Blood art: hold, then light or heavy | R | LT |
 | Parry | Q | LB |
-| Drink | E | X |
+| Drink for health | E | Y |
+| Drink for mana | X | X |
 | Lock on | Tab | Right stick |
 
 You can change all of these under Controls.
@@ -29,7 +30,7 @@ A red glint on the blade means that attack can't be parried. Glowing circles on 
 
 A long katana with a five-cut light combo, two-hit thrusting heavies you can charge, and different cuts out of a run, a roll, a step or a jump. Every hit builds up bleed (the thin red line under the boss's bars), and when it fills he loses a chunk of health.
 
-The blood art uses the blue bar, which fills as you land hits. Hold the button to sheathe the sword, then press light for a fast, wide draw cut or heavy for a long lunging thrust.
+The blood art uses the blue bar, which fills as you land hits, or from a blue pot. Hold the button to sheathe the sword, then press light for a fast, wide draw cut or heavy for a long lunging thrust.
 
 ## The boss
 
@@ -44,7 +45,7 @@ Every time he changes he also gets attacks he didn't have before, and he opens w
 
 A roll makes you untouchable for its first 0.4 seconds, a backstep for a quarter of a second. Some of his attacks count on you knowing that.
 
-He arrives by jumping out of the eclipse, and a short scene plays between phases. First he turns his blade on himself: through the top two of his six eyes and down through the other four, and the sky is cut open along with them. Then he puts out the eclipse and takes its place. Hold the roll button to skip all of it.
+He arrives by jumping out of the eclipse, and a short scene plays between phases. First he goes up to the six eyes in the sky and cuts them open, riding his blade down through one side and then the other. Later he tears off the arms he grew, puts out the eclipse and takes its place. There is a lot of blood. Hold the roll button to skip all of it.
 
 If you win, you get to dance.
 
@@ -52,7 +53,7 @@ The picture flashes red, black and white when he changes and on some heavy hits.
 
 The game runs at 60 frames a second to keep laptops cool. **Frame limit** in the settings goes higher, and **Picture detail** makes it sharper or lighter.
 
-Your health and flasks come back between phases.
+You carry four pots for health and four for mana. They fill up again between phases, but your health doesn't: you start the next one with what you have left.
 
 **Dev mode** in the menu is for testing and will go away later: shake and impact frames in percent, not dying, starting from any phase, every cutscene and piece of music, how smoothly your last fights ran, and an empty ground to look at the animations, as slowly as you want.
 

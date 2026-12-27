@@ -1,6 +1,6 @@
 // Sparks, petals, splashes, blade trails and shockwaves.
 import * as THREE from 'three'; import { W, bladeGeometry } from './world.js';
-const N = 900, V = THREE.Vector3;
+const N = 2400, V = THREE.Vector3;
 export class Fx {
   constructor(scene) {
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); this.A = {}; for (const [k, n] of [['iP', 3], ['iV', 3], ['iC', 4], ['iS', 2]]) { const a = this.A[k] = new THREE.InstancedBufferAttribute(new Float32Array(N * n), n); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); }
@@ -26,6 +26,9 @@ export class Fx {
   burst(at, n, sp, c, size, life, o = {}) { const d = o.dir; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, u = Math.random() * 2 - 1, s = Math.sqrt(1 - u * u), k = sp * (.25 + Math.random() * .95); this.add(at.x, at.y, at.z, Math.cos(a) * s * k + (d ? d.x * sp : 0), u * k * (o.flat ?? 1) + (o.up || 0), Math.sin(a) * s * k + (d ? d.z * sp : 0), c, size * (.6 + Math.random() * .8), life * (.5 + Math.random() * .7), o); } }
   sparks(at, n = 26) { this.burst(at, n, 7, [7, 4.2, 1.6], .018, .42, { long: .035 }); this.burst(at, 1, 0, [5, 3.6, 2], .9, .09, { grav: 0 }); }
   petals(at, n = 22, dir) { this.burst(at, n, 3.2, [.62, .012, .02], .052, 2.6, { solid: 1, grav: 1.6, drag: 2.4, long: .02, flutter: 1, up: 1, dir, float: true }); this.burst(at, Math.ceil(n / 2), 5, [.9, .03, .03], .02, .4, { solid: .7, long: .03, dir }); }
+  // k: how big. Threads, heavy drops, a few lumps, and a fine mist around them
+  gore(at, n, sp, dir, k = 1, o = {}) { const d = dir || { x: 0, y: .4, z: 0 }; for (let i = 0; i < n; i++) { const w = Math.random(), a = Math.random() * 6.283, u = Math.random() * 2 - 1, s = Math.sqrt(1 - u * u), v = sp * (.15 + .85 * Math.random() ** 1.6), q = (o.cone ?? .45) * sp * Math.random(), r = (o.r || 0) * Math.random(), x = Math.cos(a) * s, z = Math.sin(a) * s, X = at.x + x * r, Y = at.y + u * r, Z = at.z + z * r, vx = d.x * v + x * q, vy = d.y * v + u * q, vz = d.z * v + z * q;
+      if (w < .62) this.add(X, Y, Z, vx, vy, vz, [.20 + .16 * Math.random(), .003, .005], (.012 + .022 * Math.random()) * k, .9 + Math.random() * .9, { solid: .96, grav: 10, drag: .25, long: .065 }); else if (w < .84) this.add(X, Y, Z, vx * .8, vy * .8, vz * .8, [.12, .002, .003], (.035 + .05 * Math.random()) * k, 1.0 + Math.random(), { solid: 1, grav: 11, drag: .2, long: .022 }); else if (w < .90) this.add(X, Y, Z, vx * .5, vy * .6, vz * .5, [.06, .001, .002], (.08 + .09 * Math.random()) * k, 1.4, { solid: 1, grav: 12, drag: .1, long: .008 }); else this.add(X, Y, Z, vx * .45, vy * .45, vz * .45, [.05, .001, .002], (.25 + .45 * Math.random()) * k, .35 + Math.random() * .4, { solid: .30, grav: 1.5, drag: 3, long: 0 }); } }
   splash(x, z, k = 1) { this.burst({ x, y: .03, z }, Math.ceil(9 * k), 1.5 * Math.sqrt(k), [.20, .24, .30], .026, .5, { up: 2.0 * Math.sqrt(k), flat: .4, solid: .25, long: .025 }); }
   // a ribbon that follows a blade while it cuts
   trail(key, base, tip, on, color) { const T = this.trails[key] ||= this.newTrail(); T.h.unshift(on ? [base.x, base.y, base.z, tip.x, tip.y, tip.z, 1] : null); if (T.h.length > 18) T.h.pop(); T.m.material.uniforms.c.value.setRGB(...color); }

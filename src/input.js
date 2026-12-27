@@ -1,8 +1,8 @@
 // Mouse and keyboard, or a controller. Every action can be moved to another key or button.
-export const ACTIONS = [['light', 'Light attack'], ['heavy', 'Heavy attack (hold to charge)'], ['roll', 'Roll'], ['run', 'Run (hold)'], ['jump', 'Jump'], ['skill', 'Blood art (hold, then attack)'], ['parry', 'Parry'], ['heal', 'Drink'], ['lock', 'Lock on or off'], ['up', 'Forward'], ['down', 'Back'], ['left', 'Left'], ['right', 'Right']];
-export const KEYS = { light: 'm0', heavy: 'm2', roll: 'Space', run: 'ShiftLeft', jump: 'KeyF', skill: 'KeyR', parry: 'KeyQ', heal: 'KeyE', lock: 'Tab', up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD' }, PAD = { light: 5, heavy: 7, roll: 1, run: 1, jump: 0, skill: 6, parry: 4, heal: 2, lock: 11 };
+export const ACTIONS = [['light', 'Light attack'], ['heavy', 'Heavy attack (hold to charge)'], ['roll', 'Roll'], ['run', 'Run (hold)'], ['jump', 'Jump'], ['skill', 'Blood art (hold, then attack)'], ['parry', 'Parry'], ['heal', 'Drink for health'], ['mana', 'Drink for mana'], ['lock', 'Lock on or off'], ['up', 'Forward'], ['down', 'Back'], ['left', 'Left'], ['right', 'Right']];
+export const KEYS = { light: 'm0', heavy: 'm2', roll: 'Space', run: 'ShiftLeft', jump: 'KeyF', skill: 'KeyR', parry: 'KeyQ', heal: 'KeyE', mana: 'KeyX', lock: 'Tab', up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD' }, PAD = { light: 5, heavy: 7, roll: 1, run: 1, jump: 0, skill: 6, parry: 4, heal: 3, mana: 2, lock: 11 };
 // these also work as long as nothing else wants them
-const SPARE = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', ShiftRight: 'run', m1: 'lock' }, PRESS = ['light', 'heavy', 'jump', 'skill', 'parry', 'heal'], NEVER = /^(Control|Meta|F\d|Escape|ContextMenu|PrintScreen)/;
+const SPARE = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', ShiftRight: 'run', m1: 'lock' }, PRESS = ['light', 'heavy', 'jump', 'skill', 'parry', 'heal', 'mana'], NEVER = /^(Control|Meta|F\d|Escape|ContextMenu|PrintScreen)/;
 // looking at animations on the empty ground
 const SHOW = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyC: [9, 0] };
 const XBOX = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'Left stick click', 'Right stick click', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right'], SONY = ['Cross', 'Circle', 'Square', 'Triangle', 'L1', 'R1', 'L2', 'R2', 'Share', 'Options', 'L3', 'R3', ...XBOX.slice(12)];
@@ -17,7 +17,7 @@ export class Input {
   hit(code) { this.pad = false; this.down[code] = true; if (!this.live) return; for (const a of this.does(code)) if (PRESS.includes(a) || a === 'roll' && this.keys.run !== code) this.press = a; else if (a === 'lock') this.cb.lock?.(); }
   // wait for the next key or button and hand it over. null: never mind
   ask(kind, cb, no) { this.asked = { kind, cb, no }; } answer(code) { const a = this.asked; this.asked = null; this.eat = performance.now() + 350; this.down = {}; a?.cb(code); }
-  grab() { try { this.el.requestPointerLock({ unadjustedMovement: true })?.catch?.(() => this.el.requestPointerLock()); } catch { /* no mouse to grab */ } }
+  grab() { if (navigator.webdriver) return; /* a test is playing: leave the real mouse alone */ try { this.el.requestPointerLock({ unadjustedMovement: true })?.catch?.(() => this.el.requestPointerLock()); } catch { /* no mouse to grab */ } }
   padName(i) { return (/054c|sony|dualsense|dualshock|playstation/i.test(this.g?.id || '') ? SONY : XBOX)[i] ?? 'Button ' + i; }
   // tap to roll, hold to run
   both(who, on, dt, o) { if (on) { this.tap[who] += dt; if (this.tap[who] > .24) o.run = true; } else { if (this.tap[who] > 0 && this.tap[who] <= .24) this.press = 'roll'; this.tap[who] = 0; } }

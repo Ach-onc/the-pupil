@@ -1,6 +1,7 @@
 """Bot fights, two at a time, at low priority, waiting whenever the processor is hot, so a laptop stays cool:  python tools/bots.py [seconds each] [first seed] [bot...]"""
 import pathlib, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
+sys.stdout.reconfigure(encoding='utf8')
 R = pathlib.Path(__file__).resolve().parent.parent; a = sys.argv[1:]; secs, seed = (a + ['20', '1'][len(a):])[:2]; who = a[2:] or ['expert', 'good', 'average', 'newbie', 'lefty', 'lefty:dumb', 'greedy', 'parrier', 'masher']
 LOW = getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0)
 def heat():
