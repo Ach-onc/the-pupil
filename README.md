@@ -31,11 +31,24 @@ The blood art uses the blue bar, which fills as you land hits. Hold the button t
 
 He fights with a glaive: thrusts from far out, sweeping strings that change their ending, a delayed stab behind a cloud of fire, a run around your side, leaps, a grab, and swords that burst out of the floor. In the second phase he has two more arms, moves faster, and sinks into the ground to come up under you.
 
+Every time he changes he also gets attacks he didn't have before, and he opens with one of them:
+
+![The eye beam, the ring of eyes, the blackout and the collapse](docs/attacks.jpg)
+
+- **Phase two:** a beam from his eye that burns a line across the floor (the line goes up a moment later), the burning ring off his back thrown like a boomerang, a circle of eyes that fire one after the other, a four-blade spin that walks you down, and three walls of fire you can only roll through.
+- **Phase three:** the lights go out and you only see his eye, five shadows of him cut from all sides, two rings of fire close in on you, the dead sun drops on the arena, and a pull that drags you in before it bursts. Breaking his stance stops the pull.
+
+A roll makes you untouchable for its first 0.4 seconds, a backstep for a quarter of a second. Some of his attacks count on you knowing that.
+
 He arrives by jumping out of the eclipse, and a short scene plays between phases. First he tears every eye out of the arena and feeds them to himself, and his mask splits open. Then he puts out the eclipse and takes its place. Space or B skips all of it.
 
 If you win, you get to dance.
 
 The picture flashes red, black and white when an eye opens and on some heavy hits. If flashing bothers you, turn **Impact flashes** down to zero in the settings. **Screen shake** has its own slider.
+
+## Music
+
+Each phase has its own piece, all built on the same tune: a waltz, then a war, then a lament that turns into the last fight. They change on the beat of the scene, and a second layer joins in when he is below half health. Nothing is a recording. `src/music.js` writes the score and plays it on made-up instruments, and `tools/music.py` renders it.
 
 ## How it learns
 

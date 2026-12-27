@@ -1,7 +1,7 @@
 // How smooth is the movement?   python tools/js.py tools/motion.js [move...]
 // stops: how long the whole body stands dead still in the middle of an attack. jolt: biggest sudden change of speed in one step.
 // whip: time between the hips and the tip of the blade reaching full speed. Real swings go hips, chest, hand, blade.
-import { Fight, TICK } from '../src/fight.js'; import { YOU } from '../src/moves.js'; import { ALL } from '../src/moves2.js';
+import { Fight, TICK } from '../src/fight.js'; import { YOU } from '../src/moves.js'; import { ALL } from '../src/fight.js'; import { DARK } from '../src/moves3.js';
 const only = window.args || [], J = ['hips', 'neck', 'haR', 'tip'], sum = { you: [], boss: [] };
 function run(who, id, phase) {
   const f = new Fight({ seed: 5, phase }), y = f.you, b = f.boss, a = f[who]; b.wait = 1e9; b.strafeT = 1e9; y.pos.set(b.pos.x, 0, b.pos.z + (who === 'boss' ? 5 : 30)); y.max = y.hp = 1e9; const still = { x: 0, z: 0, press: null }; for (let i = 0; i < 90; i++) { b.wait = 1e9; f.tick(still); } y.safe = 1e9; b.opener = null;
