@@ -44,11 +44,13 @@ Every time he changes he also gets attacks he didn't have before, and he opens w
 
 A roll makes you untouchable for its first 0.4 seconds, a backstep for a quarter of a second. Some of his attacks count on you knowing that.
 
-He arrives by jumping out of the eclipse, and a short scene plays between phases. First he tears every eye out of the arena and feeds them to himself, and his mask splits open. Then he puts out the eclipse and takes its place. Hold the roll button to skip all of it.
+He arrives by jumping out of the eclipse, and a short scene plays between phases. First he turns his blade on himself: through the top two of his six eyes and down through the other four, and the sky is cut open along with them. Then he puts out the eclipse and takes its place. Hold the roll button to skip all of it.
 
 If you win, you get to dance.
 
-The picture flashes red, black and white when an eye opens and on some heavy hits. If flashing bothers you, turn **Impact flashes** down to zero in the settings. **Screen shake** has its own slider.
+The picture flashes red, black and white when an eye opens and on some heavy hits. If your computer is set to reduce motion, the flashes are off and the shake is small.
+
+**Dev mode** in the menu is for testing and will go away later: shake and impact frames in percent, not dying, starting from any phase, every cutscene and piece of music, and an empty ground to look at the animations, as slowly as you want.
 
 ## Music
 
@@ -56,9 +58,9 @@ Each phase has its own piece, all built on the same tune: a waltz, then a war, t
 
 ## How it learns
 
-The mask has nine closed eyes, one per habit: rolling left, right, back or in, dodging early, drinking when hurt, getting greedy, relying on parries, and staying far away. When it's sure about one, that eye opens, a giant one opens somewhere around the arena, and it starts planning around it. Once the mask has split, they open on the ring behind his head instead. If you always roll left, it will stab the spot where you land.
+The mask has six closed eyes, and the same six hang in the sky, three on each side of him. He watches how you roll, whether you get greedy, trust your parry, drink when you're hurt or keep your distance. When he's sure about something, an eye opens, follows you around, and never closes again, and he starts planning around it. By the end of the first phase all six are open. If you always roll left, it will stab the spot where you land.
 
-It can be wrong. Stop doing the thing and the eye closes again, or fake a habit on purpose and punish it for believing you. It remembers you between attempts unless you tell it to forget.
+It can be wrong. Stop doing the thing and it stops counting on it, or fake a habit on purpose and punish it for believing you. It remembers you between attempts unless you tell it to forget.
 
 In the third phase it fights with your own moves, picked by how often you used them.
 

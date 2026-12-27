@@ -1,7 +1,7 @@
 // The whole fight with no graphics: the game draws it, the test bots play it.
 import { Vector3 as V } from 'three';
 import { SCENES, FORMS, BACK, FLY, LAND } from './scenes.js'; import { EMOTES, LAST } from './emotes.js'; import { Rig, HUMAN, PUPIL, STANCE, KEYS, ANGLES, sample, copyPose, pose } from './rig.js';
-import { YOU, PUPILS, GUARD, STALK, RUN, ROLL, STEP, JUMP, LEAP } from './moves.js'; import { FOUR, GUARD2 } from './moves2.js'; import { EYES, DARK } from './moves3.js'; import { Learner } from './learn.js'; import { MINE, SNAP } from './tells.js';
+import { YOU, PUPILS, GUARD, STALK, RUN, ROLL, STEP, JUMP, LEAP } from './moves.js'; import { FOUR, GUARD2 } from './moves2.js'; import { EYES, DARK } from './moves3.js'; import { Learner, SIX, EYE_OF } from './learn.js'; import { MINE, SNAP } from './tells.js';
 // where the breakable pillars stand, inside the arena
 export const PILLARS = [[-9, -14], [10, -13], [-17, -3], [17, 0], [-13, 11], [13, 12], [1, 20]], THICK = .72;
 export const ALL = { ...PUPILS, ...FOUR, ...EYES }, TICK = 1 / 120, ARENA = 25, FLASKS = 4, HEAL = 58, PHASES = [{ hp: 1080, posture: 90, size: 2.15 }, { hp: 960, posture: 95, size: 2.15 }, { hp: 720, posture: 75, size: 1.04 }];
@@ -100,7 +100,7 @@ class Fighter {
 }
 
 export class Fight {
-  constructor(o = {}) { this.R = rng(o.seed ?? (Math.random() * 1e9)); this.lite = !!o.lite; this.events = []; this.time = 0; this.stop = 0; this.shots = []; this.learn = o.learn || new Learner(); if (o.dumb) this.learn.knows = () => 0; this.stats = { hitsTaken: 0, parries: 0, dodges: 0, heals: 0, dealt: 0, breaks: 0, by: {} }; this.reset(o.phase || 0); }
+  constructor(o = {}) { this.R = rng(o.seed ?? (Math.random() * 1e9)); this.lite = !!o.lite; this.events = []; this.time = 0; this.stop = 0; this.shots = []; this.learn = o.learn || new Learner(); this.learn.start(o.phase || 0); this.eyeAt = 0; if (o.dumb) this.learn.knows = () => 0; this.stats = { hitsTaken: 0, parries: 0, dodges: 0, heals: 0, dealt: 0, breaks: 0, by: {} }; this.reset(o.phase || 0); }
   reset(phase = 0) {
     const y = this.you = new Fighter(1, HUMAN, 2), b = this.boss = new Fighter(PHASES[phase].size, PUPIL, 4); Object.assign(y, { hp: 100, max: 100, st: 100, flasks: FLASKS, focus: 100, vy: 0, runPose: RUN, buf: null, bufT: 0, stWait: 0, combo: 0, base: STANCE, safe: 0, deadT: 0 }); Object.assign(b, { wait: 1.6, strafe: 1, strafeT: 0, chain: 0, last: '', base: GUARD, plan: null, greedHits: 0, posture: 0, postWait: 0, vy: 0, bleed: 0, bleedMax: 100, cool: {}, opener: 'orb' }); y.was.copy(y.pos); y.pos.set(0, 0, 9); y.yaw = 0; b.pos.set(0, 0, -3); b.was.copy(b.pos); y.was.copy(y.pos); b.yaw = Math.PI; this.pillars = PILLARS.map(([x, z]) => ({ x, z, up: true })); this.shots.length = 0; this.over = null; this.phase = -1; this.enter(phase);
   }
@@ -110,11 +110,16 @@ export class Fight {
 
   // input: { x, z: direction to walk in the world, run, press: 'light'|'heavy'|'roll'|'parry'|'heal'|null, held: is heavy still down, lock }
   tick(inp) {
-    const dt = TICK; if (this.changing) inp = { x: 0, z: 0, press: inp.press === 'skip' ? (this.skip2 = true, null) : null, lock: true }; if (this.stop > 0) { this.stop -= dt; if (inp.press) { this.you.buf = inp.press; this.you.bufT = .3; } return; } this.time += dt;
+    if (this.ground) { this.ground.tick(inp); return; } const dt = TICK; if (this.changing) inp = { x: 0, z: 0, press: inp.press === 'skip' ? (this.skip2 = true, null) : null, lock: true }; if (this.stop > 0) { this.stop -= dt; if (inp.press) { this.you.buf = inp.press; this.you.bufT = .3; } return; } this.time += dt;
     this.stepYou(dt, inp); this.stepBoss(dt); this.apart(); const y = this.you, b = this.boss; this.watch(y, b); this.watch(b, y);
     const hot = b.move?.hit?.length || y.move?.hit?.length || y.kind === 'move'; this.owed = (this.owed || 0) + dt; if (!this.lite || hot || (this.skip = (this.skip || 0) + 1) % 4 === 0) { y.animate(this.owed); b.animate(this.owed); this.owed = 0; }
     this.strikes(dt); this.flying(dt); this.knock(dt);
-    if (!this.changing) for (const [k, on] of this.learn.update()) this.say(on ? 'learn' : 'forget', { lesson: k });
+    if (!this.changing) this.realise();
+  }
+  // he is sure of something: an eye opens and stays open. By the time his first life runs out, all six are
+  realise() {
+    const L = this.learn, open = id => { L.seen[id] = true; this.eyeAt = this.time; }, n = () => SIX.filter(e => L.seen[e[0]]).length; for (const [k, on] of L.update()) { if (!on) continue; const id = EYE_OF[k], eye = this.phase === 0 && !L.seen[id] ? id : null, first = !L.known[k]; L.known[k] = true; if (eye) open(eye); if (eye || first) this.say('learn', { lesson: k, eye }); }
+    if (this.phase === 0 && !this.over && this.time - this.eyeAt > 1.6) { const b = this.boss, due = Math.min(6, Math.floor((1 - b.hp / b.max) * 7.2)); if (n() < due) { let best = null, m = -1; for (const [id] of SIX) if (!L.seen[id]) { const s = Math.max(...Object.keys(EYE_OF).filter(k => EYE_OF[k] === id).map(k => L.sure(k))); if (s > m) { m = s; best = id; } } open(best); this.say('learn', { eye: best }); } }
   }
   // keep the eyes on the other one
   watch(a, o) { const rel = wrap(face(a.pos, o.pos) - a.yaw), d = Math.hypot(a.pos.x - o.pos.x, a.pos.z - o.pos.z); if (Math.abs(rel) > 2.3) { a.gaze[0] = a.gaze[1] = 0; return; } a.gaze[0] = -rel / RAD; a.gaze[1] = clamp(-Math.atan2(o.pos.y + 1.45 * o.rig.size - a.pos.y - 1.6 * a.rig.size, Math.max(d, 1)) / RAD * .75, -34, 26); }
@@ -170,7 +175,7 @@ export class Fight {
   hurtYou(dmg, o = {}) { if (dmg < 900) dmg *= .80;
     const y = this.you; if (this.over || y.safe > 0) return false; const S = y.kind === 'roll' ? ROLL : y.kind === 'step' ? STEP : null; if (S && y.t >= S.safe[0] && y.t <= S.safe[1]) { if (!y.judged) { y.judged = true; y.safe = Math.max(y.safe, .30); this.stats.dodges++; this.say('dodge', { close: true }); } return false; }
     if (o.parry && y.kind === 'move' && y.move.parry && y.t >= y.move.parry[0] && y.t <= y.move.parry[1] && this.inFront(y, this.boss, 1.4)) { this.stats.parries++; this.learn.see('parry', true); y.st = Math.min(100, y.st + 16); y.t = Math.max(y.t, y.move.next - .06); this.stop = .07; y.rock(-120, 160, 0, -1.2); this.boss.rock(-60, -150, 40); this.bend(32); this.say('parry', { at: o.at?.clone() }); return true; }
-    if (o.parry) this.learn.see('parry', false, .5); if (y.kind === 'move' && y.move.hit) this.learn.see('greed', true, 1.4); y.hp -= dmg; y.hurtAt = this.time; y.focus = Math.min(100, y.focus + 6); this.stats.hitsTaken++; const id = o.id || '?'; this.stats.by[id] = (this.stats.by[id] || 0) + 1; const away = o.yaw ?? face(this.boss.pos, y.pos), hard = dmg >= 31 || !!o.push; this.stop = hard ? .13 : .085; this.say('hurt', { dmg, id, at: o.at?.clone(), away, big: hard }); { const rel = wrap(away - y.yaw), s = Math.sin(rel), c = Math.cos(rel); y.jolt(c * 620, s * 520, -s * 380, c * (hard ? 3.4 : 2.4)); } y.yaw = away + Math.PI; y.buf = null; if (y.hp <= 0) { y.hp = 0; y.begin('move', YOU.die, .1); this.over = 'lost'; this.say('lost'); } else { const big = dmg >= 31 || o.push; y.begin('move', YOU[big ? 'down' : 'hurt'], .08); y.turnV = 0; y.safe = big ? YOU.down.safe : .5; const v = (big ? 11.5 : 7) + (o.push || 0) * 1.3; y.vel.set(-Math.sin(away) * v, 0, -Math.cos(away) * v); } return true;
+    if (o.parry) this.learn.see('parry', false, .5); if (y.kind === 'move' && y.move.hit) this.learn.see('greed', true, 1.4); if (!this.immune) y.hp -= dmg; y.hurtAt = this.time; y.focus = Math.min(100, y.focus + 6); this.stats.hitsTaken++; const id = o.id || '?'; this.stats.by[id] = (this.stats.by[id] || 0) + 1; const away = o.yaw ?? face(this.boss.pos, y.pos), hard = dmg >= 31 || !!o.push; this.stop = hard ? .13 : .085; this.say('hurt', { dmg, id, at: o.at?.clone(), away, big: hard }); { const rel = wrap(away - y.yaw), s = Math.sin(rel), c = Math.cos(rel); y.jolt(c * 620, s * 520, -s * 380, c * (hard ? 3.4 : 2.4)); } y.yaw = away + Math.PI; y.buf = null; if (y.hp <= 0) { y.hp = 0; y.begin('move', YOU.die, .1); this.over = 'lost'; this.say('lost'); } else { const big = dmg >= 31 || o.push; y.begin('move', YOU[big ? 'down' : 'hurt'], .08); y.turnV = 0; y.safe = big ? YOU.down.safe : .5; const v = (big ? 11.5 : 7) + (o.push || 0) * 1.3; y.vel.set(-Math.sin(away) * v, 0, -Math.cos(away) * v); } return true;
   }
 
   // ------------------------------------------------------------ the Pupil
@@ -182,7 +187,7 @@ export class Fight {
     b.bleed += bleed; b.bleedWait = 5; if (b.bleed >= b.bleedMax) { b.bleed = 0; b.bleedMax = Math.min(220, b.bleedMax * 1.18); const burst = Math.round(40 + b.max * .055); b.hp -= burst; this.stats.dealt += burst; this.stats.bleeds = (this.stats.bleeds || 0) + 1; b.rock(-140, 0, 60, -.8); if (!broken) this.bend(10); this.say('bleed', { at: at.clone(), dmg: burst }); } if (b.hp <= 0) this.fall();
   }
   bend(p) { const b = this.boss; if (b.kind === 'move' && b.move.id === 'broken') return; b.posture += p; b.postWait = 2.2; if (b.posture >= b.maxPosture) { b.posture = 0; this.stats.breaks++; this.release(); b.vy = 0; b.begin('move', PUPILS.broken, .14); b.drinking = false; this.say('broken'); } }
-  fall() { const b = this.boss, y = this.you; b.hp = 0; b.vy = 0; this.release(); b.drinking = false; this.shots.length = 0; if (this.phase === 2) { this.over = 'won'; b.begin('move', YOU.die, .15); this.say('won'); return; } const S = SCENES[this.phase + 1]; this.skip2 = false; this.changing = { t: 0, len: S.len, to: this.phase + 1, mark: 0, S }; if (this.lite) this.changing.t = S.len - 4.8; b.begin('move', S.move, .2); y.flasks = Math.min(FLASKS, y.flasks + 2); y.safe = this.changing.len; this.say('change', { to: this.phase + 1 }); }
+  fall() { const b = this.boss, y = this.you; b.hp = 0; b.vy = 0; this.release(); b.drinking = false; this.shots.length = 0; if (this.phase === 2) { this.over = 'won'; b.begin('move', YOU.die, .15); this.say('won'); return; } const S = SCENES[this.phase + 1]; if (!this.phase) for (const [id] of SIX) this.learn.seen[id] = true; this.skip2 = false; this.changing = { t: 0, len: S.len, to: this.phase + 1, mark: 0, S }; if (this.lite) this.changing.t = S.len - 4.8; b.begin('move', S.move, .2); y.flasks = Math.min(FLASKS, y.flasks + 2); y.safe = this.changing.len; this.say('change', { to: this.phase + 1 }); }
   // he comes flying out of the eclipse. quick: you have seen it before
   intro(quick) { const b = this.boss, S = SCENES[0]; this.skip2 = false; this.changing = { t: quick ? 1.10 : 0, len: quick ? S.quick : S.len, to: 0, mark: 0, S, intro: true }; b.begin('move', S.move, .01); this.soar(0); b.was.copy(b.pos); this.you.safe = this.changing.len; }
   soar(k) { const q = k ** 1.35; this.boss.pos.set(0, 27 * (1 - q) + 13 * q * (1 - q), -82 + 79 * q); }
@@ -193,7 +198,7 @@ export class Fight {
     const b = this.boss, y = this.you, F = this.form, put = (f, x, z, yaw) => { f.pos.set(x, 0, z); f.was.copy(f.pos); f.vel.set(0, 0, 0); f.yaw = f.yawWas = yaw; f.yawOff = f.turnV = 0; f.vy = 0; f.rig.planted = false; };
     if (k === 'set' || k === 'face') { put(b, 0, k === 'face' ? -5 : -3, k === 'face' ? 0 : Math.PI); put(y, 0, 4, 0); y.free(.05); }
     if (k === 'land') { put(b, 0, -3, Math.PI); y.free(.22); if (!quiet) y.rock(-60, 0, 0, -.4); }
-    if (k === 'watch') F.all = 1; if (k === 'take') F.gone = .5; if (k === 'mask') { F.vein = 1; F.split = .22; } if (k === 'burst') this.form = { ...FORMS[1] };
+    if (k === 'watch') F.all = 1; if (k === 'stab2') F.gone = .5; if (k === 'mask') { F.vein = 1; F.split = .22; } if (k === 'burst') this.form = { ...FORMS[1] };
     if (k === 'open') { F.eye = 1; F.red = 0; } if (k === 'crush') { F.eye = 0; F.dead = 1; F.vein = 0; F.arms = 0; } if (k === 'dark') { this.form = { ...FORMS[2], burn: 0, halo: 0, split: 0 }; b.rig.size = PHASES[2].size; b.rig.d = SHORT; put(b, 0, -3, Math.PI); this.say('snap'); } if (k === 'ignite') { F.burn = 1; F.halo = 1; } if (k === 'sword') F.split = 1;
     this.say('scene', { mark: k, quiet });
   }
