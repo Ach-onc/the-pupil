@@ -110,7 +110,7 @@ export class Fight {
 
   // input: { x, z: direction to walk in the world, run, press: 'light'|'heavy'|'roll'|'parry'|'heal'|null, held: is heavy still down, lock }
   tick(inp) {
-    const dt = TICK; if (this.changing) inp = { x: 0, z: 0, press: inp.press === 'roll' ? (this.skip2 = true, null) : null, lock: true }; if (this.stop > 0) { this.stop -= dt; if (inp.press) { this.you.buf = inp.press; this.you.bufT = .3; } return; } this.time += dt;
+    const dt = TICK; if (this.changing) inp = { x: 0, z: 0, press: inp.press === 'skip' ? (this.skip2 = true, null) : null, lock: true }; if (this.stop > 0) { this.stop -= dt; if (inp.press) { this.you.buf = inp.press; this.you.bufT = .3; } return; } this.time += dt;
     this.stepYou(dt, inp); this.stepBoss(dt); this.apart(); const y = this.you, b = this.boss; this.watch(y, b); this.watch(b, y);
     const hot = b.move?.hit?.length || y.move?.hit?.length || y.kind === 'move'; this.owed = (this.owed || 0) + dt; if (!this.lite || hot || (this.skip = (this.skip || 0) + 1) % 4 === 0) { y.animate(this.owed); b.animate(this.owed); this.owed = 0; }
     this.strikes(dt); this.flying(dt); this.knock(dt);

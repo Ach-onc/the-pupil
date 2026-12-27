@@ -19,6 +19,8 @@ Download the repo and open `index.html`, or on Windows double-click `Play The Pu
 | Drink | E | X |
 | Lock on | Tab | Right stick |
 
+You can change all of these under Controls.
+
 He shows you every blow before it comes. Weapon up over the shoulder: a sweep. Drawn back beside the head with the free hand pointing at you: a long thrust. Low and coiled: quick jabs. Straight up: it's coming down. A gleam runs up the blade just before it falls. The one time he skips the show is when he already knows which way you roll.
 
 A red glint on the blade means that attack can't be parried. Glowing circles on the floor mean something is about to come up there.
@@ -42,7 +44,7 @@ Every time he changes he also gets attacks he didn't have before, and he opens w
 
 A roll makes you untouchable for its first 0.4 seconds, a backstep for a quarter of a second. Some of his attacks count on you knowing that.
 
-He arrives by jumping out of the eclipse, and a short scene plays between phases. First he tears every eye out of the arena and feeds them to himself, and his mask splits open. Then he puts out the eclipse and takes its place. Space or B skips all of it.
+He arrives by jumping out of the eclipse, and a short scene plays between phases. First he tears every eye out of the arena and feeds them to himself, and his mask splits open. Then he puts out the eclipse and takes its place. Hold the roll button to skip all of it.
 
 If you win, you get to dance.
 
