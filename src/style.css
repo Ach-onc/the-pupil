@@ -28,3 +28,4 @@ button { font: inherit; font-size: 23px; color: #d8d0c2; background: none; borde
 
 #panel .row { display: flex; align-items: center; gap: 6px; margin: 8px 0; } #panel .row i { font-style: normal; width: 128px; flex: none; } #panel .row button { white-space: nowrap; font-size: 17px; padding: 3px 12px; background: #ffffff0d; } #panel .row button.on { color: #ffc25e; } #panel output { display: inline-block; width: 58px; text-align: right; color: #aca393; } #panel label span { display: flex; align-items: center; }
 #show { position: fixed; left: 40px; bottom: 34px; display: none; text-shadow: 0 0 10px #000, 0 0 4px #000; } #show.on { display: block; } #show b { display: block; font-size: 30px; font-weight: 400; } #show span { color: #ffc25e; } #show p { margin: 6px 0 0; font-size: 16px; color: #c8bfb0; }
+#panel .smooth { margin: 0; font-size: 15px; line-height: 1.5; opacity: .8; flex: 1; }

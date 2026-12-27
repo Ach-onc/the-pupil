@@ -54,7 +54,7 @@ The game runs at 60 frames a second to keep laptops cool. **Frame limit** in the
 
 Your health and flasks come back between phases.
 
-**Dev mode** in the menu is for testing and will go away later: shake and impact frames in percent, not dying, starting from any phase, every cutscene and piece of music, and an empty ground to look at the animations, as slowly as you want.
+**Dev mode** in the menu is for testing and will go away later: shake and impact frames in percent, not dying, starting from any phase, every cutscene and piece of music, how smoothly your last fights ran, and an empty ground to look at the animations, as slowly as you want.
 
 ## Music
 
