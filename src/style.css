@@ -5,10 +5,10 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
 .bar { position: relative; height: 10px; background: #0009; box-shadow: 0 0 0 1px #e9e2d62e; overflow: hidden; }
 .bar i { position: absolute; inset: 0; transform-origin: left; }
 .you { position: absolute; left: 40px; top: 34px; width: min(330px, 34vw); }
-.life #hp { background: #a5141c; } .ghost { background: #d9b45c; } .stam { height: 6px; margin-top: 7px; width: 78%; } #st { background: #6f9d86; }
+.life #hp { background: #a5141c; } .ghost { background: #d9b45c; } .stam { height: 6px; margin-top: 7px; width: 78%; } #st { background: #6f9d86; } .focus { height: 6px; margin-top: 7px; width: 60%; } #fp { background: #5d7fb8; }
 #flasks { display: flex; gap: 8px; margin-top: 14px; } #flasks i { width: 11px; height: 17px; border-radius: 3px 3px 6px 6px; box-shadow: inset 0 0 0 1.5px #e9e2d666; } #flasks i.full { background: #ffb13d; box-shadow: 0 0 12px #ff9a2a88; }
 .boss { position: absolute; left: 50%; bottom: 46px; width: min(760px, 70vw); transform: translateX(-50%); transition: opacity .5s; } .hidden-boss .boss { opacity: 0; }
-.boss .name { margin-bottom: 6px; font-size: 20px; text-shadow: 0 1px 6px #000; } #bhp { background: #c9bfae; } .boss .ghost { background: #a5141c; } .posture { height: 4px; margin-top: 5px; background: #0006; box-shadow: none; } #post { background: #e0a23c; }
+.boss .name { margin-bottom: 6px; font-size: 20px; text-shadow: 0 1px 6px #000; } #bhp { background: #c9bfae; } .boss .ghost { background: #a5141c; } .posture { height: 4px; margin-top: 5px; background: #0006; box-shadow: none; } #post { background: #e0a23c; } .bleed { height: 3px; margin-top: 3px; background: none; box-shadow: none; } #bld { background: #d2202c; }
 #knew { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); color: #ffbe55; font-size: 24px; font-style: italic; opacity: 0; text-shadow: 0 0 18px #000, 0 0 6px #000; }
 #dot { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; }
 #toast { top: auto; bottom: 23%; text-align: center; text-shadow: 0 0 20px #000, 0 1px 5px #000; transition-duration: .35s; } #toast b { display: block; font-size: 30px; font-weight: 400; } #toast span { color: #c8bfb0; } #toast.gold b { color: #ffc25e; }

@@ -13,11 +13,23 @@ Download the repo and open `index.html`, or on Windows double-click `Play The Pu
 | Move | WASD | Left stick |
 | Light / heavy attack | Left / right click | RB / RT |
 | Roll / run | Space / Shift | Tap B / hold B |
+| Jump | F | A |
+| Blood art: hold, then light or heavy | R | LT |
 | Parry | Q | LB |
 | Drink | E | X |
 | Lock on | Tab | Right stick |
 
-A red glint on the blade means that attack can't be parried.
+A red glint on the blade means that attack can't be parried. Glowing circles on the floor mean something is about to come up there.
+
+## Your sword
+
+A long katana with a five-cut light combo, two-hit thrusting heavies you can charge, and different cuts out of a run, a roll, a step or a jump. Every hit builds up bleed (the thin red line under the boss's bars), and when it fills he loses a chunk of health.
+
+The blood art uses the blue bar, which fills as you land hits. Hold the button to sheathe the sword, then press light for a fast, wide draw cut or heavy for a long lunging thrust.
+
+## The boss
+
+He fights with a glaive: thrusts from far out, sweeping strings that change their ending, a delayed stab behind a cloud of fire, a run around your side, leaps, a grab, and swords that burst out of the floor. In the second phase he grows two more arms, moves faster, and sinks into the ground to come up under you.
 
 ## How it learns
 
@@ -37,4 +49,4 @@ Falling stone and bodies use [Jolt Physics](https://github.com/jrouwe/JoltPhysic
 
 The two fighters are human bodies from [MakeHuman](https://static.makehumancommunity.org/) (CC0), and `tools/people.py` cuts their armour and clothes to fit. It needs Blender's Python with the MPFB add-on, but you only have to run it to change how they look.
 
-`tools/bots.py` runs simulated players against the boss for balancing. A bot that always rolls left beats a boss that can't learn nearly every time, and almost never beats the real one.
+`tools/bots.js` plays the fight with simulated players for balancing. A bot that always rolls left beats a boss that can't learn more than half the time, and almost never beats the real one. `tools/motion.js` measures how smooth the moves are, `tools/reach.js` checks that every attack can hit, and `tools/strip.py` takes film strips of them.
