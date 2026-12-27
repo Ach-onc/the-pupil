@@ -1,7 +1,7 @@
 // Impact frames: for a few frames the picture turns into ink. Flat colour, black bodies, strokes flying out from the blow, then the opposite, then back.
 // Never more than two flashes in one go and never two goes close together, because fast flashing can hurt people.
 import * as THREE from 'three';
-const KIND = { eye: { steps: [[1, .085], [2, .060], [1, .120]], fade: .16, rest: 1.2, over: true }, heavy: { steps: [[3, .045], [2, .055]], fade: .09, rest: 6 }, hurt: { steps: [[1, .055], [2, .045]], fade: .10, rest: 6 } }, p = new THREE.Vector3();
+const KIND = { eye: { steps: [[1, .085], [2, .060], [1, .120]], fade: .16, rest: 1.2, over: true }, heavy: { steps: [[3, .045], [2, .055]], fade: .09, rest: 6 }, hurt: { steps: [[1, .060], [2, .045]], fade: .10, rest: 2.5 } }, p = new THREE.Vector3();
 export class ImpactFrames {
   constructor(post) { this.u = post.u; this.level = 1; this.k = null; this.t = 0; this.since = 9; this.heat = 0; }
   play(kind, at, cam, rest) { const K = KIND[kind]; if (!this.level || this.k || this.since < (rest ?? K.rest)) return false; this.k = K; this.t = 0; this.since = 0; if (K.over) this.heat = 1; p.copy(at).project(cam); this.u.hit.value.set(Math.min(.9, Math.max(.1, p.x * .5 + .5)), Math.min(.85, Math.max(.15, p.y * .5 + .5))); return true; }
