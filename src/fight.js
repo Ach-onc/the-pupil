@@ -1,6 +1,6 @@
 // The whole fight with no graphics: the game draws it, the test bots play it.
 import { Vector3 as V } from 'three';
-import { SCENES, FORMS, BACK } from './scenes.js'; import { Rig, HUMAN, PUPIL, STANCE, KEYS, ANGLES, sample, copyPose, pose } from './rig.js';
+import { SCENES, FORMS, BACK, FLY, LAND } from './scenes.js'; import { EMOTES, LAST } from './emotes.js'; import { Rig, HUMAN, PUPIL, STANCE, KEYS, ANGLES, sample, copyPose, pose } from './rig.js';
 import { YOU, PUPILS, GUARD, STALK, RUN, ROLL, STEP, JUMP, LEAP } from './moves.js'; import { FOUR, GUARD2, ALL } from './moves2.js'; import { Learner } from './learn.js';
 // where the breakable pillars stand, inside the arena
 export const PILLARS = [[-9, -14], [10, -13], [-17, -3], [17, 0], [-13, 11], [13, 12], [1, 20]], THICK = .72;
@@ -100,7 +100,7 @@ export class Fight {
   }
   // keep the eyes on the other one
   watch(a, o) { const rel = wrap(face(a.pos, o.pos) - a.yaw), d = Math.hypot(a.pos.x - o.pos.x, a.pos.z - o.pos.z); if (Math.abs(rel) > 2.3) { a.gaze[0] = a.gaze[1] = 0; return; } a.gaze[0] = -rel / RAD; a.gaze[1] = clamp(-Math.atan2(o.pos.y + 1.45 * o.rig.size - a.pos.y - 1.6 * a.rig.size, Math.max(d, 1)) / RAD * .75, -34, 26); }
-  apart() { const y = this.you, b = this.boss, r = .34 + .42 * b.rig.size; const dx = y.pos.x - b.pos.x, dz = y.pos.z - b.pos.z, d = Math.hypot(dx, dz) || 1e-3; if (b.pos.y < -.8 || y.kind === 'move' && y.move.id === 'held') { /* out of reach, or in his hand */ } else if (d < r && b.pos.y < 1.2 && y.kind !== 'roll') { const k = (r - d) / d; y.pos.x += dx * k; y.pos.z += dz * k; } else if (d < r * .7 && b.pos.y < 1.2) { const k = (r * .7 - d) / d; y.pos.x += dx * k; y.pos.z += dz * k; } for (const f of [y, b]) { const l = Math.hypot(f.pos.x, f.pos.z), m = ARENA - (f === b ? 1 : 0); if (l > m) { f.pos.x *= m / l; f.pos.z *= m / l; } } }
+  apart() { const y = this.you, b = this.boss, r = .34 + .42 * b.rig.size; const dx = y.pos.x - b.pos.x, dz = y.pos.z - b.pos.z, d = Math.hypot(dx, dz) || 1e-3; if (b.pos.y < -.8 || y.kind === 'move' && y.move.id === 'held') { /* out of reach, or in his hand */ } else if (d < r && b.pos.y < 1.2 && y.kind !== 'roll') { const k = (r - d) / d; y.pos.x += dx * k; y.pos.z += dz * k; } else if (d < r * .7 && b.pos.y < 1.2) { const k = (r * .7 - d) / d; y.pos.x += dx * k; y.pos.z += dz * k; } for (const f of [y, b]) { if (f === b && this.changing?.intro) continue; const l = Math.hypot(f.pos.x, f.pos.z), m = ARENA - (f === b ? 1 : 0); if (l > m) { f.pos.x *= m / l; f.pos.z *= m / l; } } }
 
   // pillars stop you, and stop flying cuts, but the boss's swings go straight through them
   knock() {
@@ -114,7 +114,7 @@ export class Fight {
 
   // ------------------------------------------------------------ you
   stepYou(dt, inp) {
-    const y = this.you, b = this.boss, L = this.learn; if (this.over === 'lost') { if (y.move) y.advance(dt); y.t = Math.min(y.t, y.move.t); return; }
+    const y = this.you, b = this.boss, L = this.learn; if (this.dance !== undefined) { this.party(dt); return; } if (this.over === 'lost') { if (y.move) y.advance(dt); y.t = Math.min(y.t, y.move.t); return; }
     if (inp.press) { y.buf = inp.press; y.bufT = .34; } else if ((y.bufT -= dt) <= 0) y.buf = null; y.safe = Math.max(0, y.safe - dt); y.stWait -= dt; if (y.stWait <= 0) y.st = Math.min(100, y.st + (y.kind === 'free' ? 48 : 22) * dt);
     const len = Math.hypot(inp.x, inp.z), mx = len > .1 ? inp.x / Math.max(1, len) : 0, mz = len > .1 ? inp.z / Math.max(1, len) : 0, lock = inp.lock !== false && !this.changing, to = face(y.pos, b.pos); let done = false; y.wish = len > .1 ? Math.atan2(-mx, -mz) : null; y.art = !!inp.art;
     // off the ground, everything is just gravity
@@ -165,17 +165,23 @@ export class Fight {
   }
   bend(p) { const b = this.boss; if (b.kind === 'move' && b.move.id === 'broken') return; b.posture += p; b.postWait = 2.2; if (b.posture >= b.maxPosture) { b.posture = 0; this.stats.breaks++; this.release(); b.vy = 0; b.begin('move', PUPILS.broken, .14); b.drinking = false; this.say('broken'); } }
   fall() { const b = this.boss, y = this.you; b.hp = 0; b.vy = 0; this.release(); b.drinking = false; this.shots.length = 0; if (this.phase === 2) { this.over = 'won'; b.begin('move', YOU.die, .15); this.say('won'); return; } const S = SCENES[this.phase + 1]; this.skip2 = false; this.changing = { t: 0, len: S.len, to: this.phase + 1, mark: 0, S }; if (this.lite) this.changing.t = S.len - 4.8; b.begin('move', S.move, .2); y.flasks = Math.min(FLASKS, y.flasks + 1); y.safe = this.changing.len; this.say('change', { to: this.phase + 1 }); }
+  // he comes flying out of the eclipse. quick: you have seen it before
+  intro(quick) { const b = this.boss, S = SCENES[0]; this.skip2 = false; this.changing = { t: quick ? 1.10 : 0, len: quick ? S.quick : S.len, to: 0, mark: 0, S, intro: true }; b.begin('move', S.move, .01); this.soar(0); b.was.copy(b.pos); this.you.safe = this.changing.len; }
+  soar(k) { const q = k ** 1.35; this.boss.pos.set(0, 27 * (1 - q) + 13 * q * (1 - q), -82 + 79 * q); }
+  // it's over, and you won
+  party(dt) { const y = this.you, i = Math.floor(this.dance / LAST) % EMOTES.length; if (i !== this.emote) { this.emote = i; y.begin('move', EMOTES[i].move, .16); this.say('emote', { name: EMOTES[i].name }); } y.vel.set(0, 0, 0); y.t += dt; this.dance += dt; }
   // the moments of a scene that change something. quiet: it is being skipped
   mark(k, quiet) {
     const b = this.boss, y = this.you, F = this.form, put = (f, x, z, yaw) => { f.pos.set(x, 0, z); f.was.copy(f.pos); f.vel.set(0, 0, 0); f.yaw = f.yawWas = yaw; f.yawOff = f.turnV = 0; f.vy = 0; f.rig.planted = false; };
     if (k === 'set' || k === 'face') { put(b, 0, k === 'face' ? -5 : -3, k === 'face' ? 0 : Math.PI); put(y, 0, 4, 0); y.free(.05); }
+    if (k === 'land') { put(b, 0, -3, Math.PI); y.free(.22); if (!quiet) y.rock(-60, 0, 0, -.4); }
     if (k === 'watch') F.all = 1; if (k === 'take') F.gone = .5; if (k === 'mask') { F.vein = 1; F.split = .22; } if (k === 'burst') this.form = { ...FORMS[1] };
     if (k === 'open') { F.eye = 1; F.red = 0; } if (k === 'crush') { F.eye = 0; F.dead = 1; F.vein = 0; F.arms = 0; } if (k === 'dark') { this.form = { ...FORMS[2], burn: 0, halo: 0, split: 0 }; b.rig.size = PHASES[2].size; b.rig.d = SHORT; put(b, 0, -3, Math.PI); this.say('snap'); } if (k === 'ignite') { F.burn = 1; F.halo = 1; } if (k === 'sword') F.split = 1;
     this.say('scene', { mark: k, quiet });
   }
   stepBoss(dt) {
     const b = this.boss, y = this.you, L = this.learn; if (this.over === 'won') { b.advance(dt); b.t = Math.min(b.t, b.move.t); return; }
-    if (this.changing) { const c = this.changing, M = c.S.marks; c.t += dt; b.t = c.t; if (this.skip2 && c.t > 1.2 && c.t < c.len - BACK) { c.t = b.t = c.len - BACK; c.cut = true; } while (c.mark < M.length && c.t >= M[c.mark][0]) this.mark(M[c.mark++][1], !!c.cut || this.lite); if (c.t >= c.len - BACK && !c.up) { c.up = true; this.enter(c.to); b.rig.size = PHASES[c.to].size; b.free(.5); this.say('phase', { n: c.to }); } if (c.up) { b.kind = 'free'; b.move = null; b.t = 0; } if (c.t >= c.len) { this.changing = null; b.wait = .5; y.safe = 0; } if (b.pos.y > 0) b.pos.y = Math.max(0, b.pos.y - 9 * dt); return; }
+    if (this.changing) { const c = this.changing, M = c.S.marks; c.t += dt; b.t = c.t; if (this.skip2 && c.t > (c.S.skip ?? 1.2) && c.t < c.len - BACK) { c.t = b.t = c.len - BACK; c.cut = true; } while (c.mark < M.length && c.t >= M[c.mark][0]) this.mark(M[c.mark++][1], !!c.cut || this.lite); if (c.t >= c.len - BACK && !c.up) { c.up = true; this.enter(c.to); b.rig.size = PHASES[c.to].size; b.free(.5); this.say('phase', { n: c.to }); } if (c.up) { b.kind = 'free'; b.move = null; b.t = 0; } if (c.t >= c.len) { this.changing = null; b.wait = .5; y.safe = 0; if (c.intro) this.time = 0; } if (c.intro && c.t < LAND) { this.soar(clamp((c.t - FLY) / (LAND - FLY), 0, 1)); return; } if (b.pos.y > 0) b.pos.y = Math.max(0, b.pos.y - 9 * dt); return; }
     b.postWait -= dt; if (b.postWait <= 0) b.posture = Math.max(0, b.posture - 13 * dt); b.bleedWait -= dt; if (b.bleedWait <= 0) b.bleed = Math.max(0, b.bleed - 5 * dt); for (const k in b.cool) b.cool[k] -= dt; const to = face(b.pos, y.pos), off = wrap(to - b.yaw), d = this.dist, small = this.phase === 2;
     if (!b.move?.y && b.pos.y > 0) { b.vy = (b.vy || 0) - 24 * dt; b.pos.y = Math.max(0, b.pos.y + b.vy * dt); if (!b.pos.y) b.vy = 0; } if (b.kind !== 'free') b.vel.multiplyScalar(Math.exp(-dt * 6));
     if (b.kind === 'roll') { const a = b.t; b.t += dt; const e = k => 1 - (1 - clamp(k / .82, 0, 1)) ** 1.9; const m = (e(b.t / ROLL.t) - e(a / ROLL.t)) * ROLL.go; b.pos.x += b.dx * m; b.pos.z += b.dz * m; if (b.t >= ROLL.t) { b.free(); b.wait = .12; b.yaw = to; } return; }
