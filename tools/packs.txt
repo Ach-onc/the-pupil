@@ -1,0 +1,39 @@
+# Sound packs used by tools/sounds.py, all CC0 (public domain), from https://opengameart.org/content/<name>
+# name | by | files
+100-cc0-sfx | rubberduck | 100-CC0-SFX_0.zip
+100-cc0-sfx-2 | rubberduck | sfx_100_v2.zip
+2-wooden-squish-splatter-sequences | Independent.nu | independent_nu_ljudbank-extreme_splatter.7z
+20-sword-sound-effects-attacks-and-clashes | StarNinjas | sword_-_starninjas_1.zip sword_clash_-_starninjas_0.zip
+3-dark-magic-spells | qubodup | dark_magic.7z
+4-atmospheric-ghostly-loops | Independent.nu | independent_nu_ljudbank-atmosphere_moody.7z
+40-cc0-water-splash-slime-sfx | rubberduck | water-splash-slime-sfx.zip
+75-cc0-breaking-falling-hit-sfx | rubberduck | sfx_breaking_and_falling.zip
+80-cc0-creature-sfx | rubberduck | 80-CC0-creature-SFX_0.zip
+80-cc0-creture-sfx-2 | rubberduck | 80-CC0-creature-sfx-2.zip
+80-cc0-rpg-sfx | rubberduck | 80-CC0-RPG-SFX_0.zip
+ambient-horror | techiew | ambient_horror_0.ogg ambient_horror.wav
+breaking-rock | themightyglider | rock_break_0.ogg
+cave-in | StarNinjas | cave_in_-_starninjas_0.ogg
+cc0-deep-monster-roar | trazzz123 | monster_roar.wav
+chunky-explosion | Joth | Chunky%20Explosion.mp3
+deep-bone-crackbreak-sfx | Zane Little Music | deep_breaks.zip
+demon-voice | Tim Rockk | dl_you_fools_let_them_escape.wav dl_demon_moohaaa_laugh.wav dl_demon_fight_grunt_3.wav all_demon_lord_audio_files_0.zip
+energy-drain | qubodup | qubodup-PowerDrain.7z
+fantasy-weapons-and-apparel-sfx-library | Vehicle | weapons-apparel.zip
+fleshy-bone-breaksnap-sfx | Zane Little Music | wet_breaks.zip
+ghost-breath | qubodup | ghostbreath.flac
+impact | qubodup | qubodupImpact.7z
+loopable-dungeon-ambience | JaggedStone | dungeon_ambient_1_0.ogg
+medieval-sound-effects-weapon-impacts | Ben Jaszczak & Brian Nelson | medieval_sfx_weapon_on_weapon_1_of_2.7z medieval_sfx_weapon_on_weapon_2_of_2.7z
+medieval-sound-effects-weapon-textures | Ben Jaszczak & Brian Nelson | medieval_sfx_textures_1_of_2.7z
+metal-footsteps-on-concrete | Thimras | metal_steps_48k24b.7z
+monster-or-beast-sounds | pauliuw | monsters_or_beasts.7z
+moving-boulder | themightyglider | boulder_drop_0.ogg move_boulder_0.ogg
+muffled-distant-explosion | NenadSimic | NenadSimic%20-%20Muffled%20Distant%20Explosion.wav
+ripping-into-meat | Eldritch Grim | rippingintomeat_0.mp3
+rpg-sound-pack | artisticdude | rpg_sound_pack.zip
+squish-sounds-effects | EZduzziteh | squish_01_0.mp3 squish_02.mp3 squish_03.mp3 squish_04.mp3 squish_05.mp3 squish_06.mp3 squishpop.mp3 squishsplat_impact.mp3
+swish-bamboo-stick-weapon-swhoshes | qubodup | swoshes.7z
+synthesized-fire-sound-effect | Spring Spring | fire_sound_effect_0.mp3
+wind-whoosh-loop | SketchMan3 | wind%20woosh%20loop.ogg
+wind1 | Luke.RUSTLTD | wind1.wav wind3.wav

@@ -59,7 +59,9 @@ You carry four pots for health and four for mana. They fill up again between pha
 
 ## Music
 
-Each phase has its own piece, all built on the same tune: a waltz, then a war, then a lament that turns into the last fight. They change on the beat of the scene, and a second layer joins in when he is below half health. Nothing is a recording. `src/music.js` writes the score and plays it on made-up instruments, and `tools/music.py` renders it.
+Each phase has its own piece, all built on the same tune: a waltz, then a war, then a lament that turns into the last fight. They change on the beat of the scene, and a second layer joins in when he is below half health. The music has no recordings in it. `src/music.js` writes the score and plays it on made-up instruments, and `tools/music.py` renders it.
+
+The sounds are the opposite: real recordings of blades, armour, breaking bones, meat, stone, fire and voices, all public domain (CC0) from OpenGameArt. `tools/sounds.py` layers up to a dozen of them into each sound, with a few versions of everything so it doesn't repeat. `tools/packs.txt` lists every pack and who made it. Thank you to all of them.
 
 ## How it learns
 
