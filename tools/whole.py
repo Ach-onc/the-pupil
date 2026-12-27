@@ -8,7 +8,7 @@ with sync_playwright() as p:
     g.goto((R / 'index.html').as_uri()); g.wait_for_function('window.ready', timeout=60000); g.mouse.click(5, 5); g.evaluate('()=>{G.begin(0);window.keepUp=setInterval(()=>{const y=G.fight.you;y.max=y.hp=1e6;y.st=100;if(!window.kill)G.fight.boss.hp=Math.max(G.fight.boss.hp,G.fight.boss.max*.4)},100)}'); g.wait_for_timeout(2500); g.evaluate(JS); c = g.context.new_cdp_session(g); c.send('Performance.enable'); last = [None]
     def tell(name):
         D = g.evaluate('()=>{const d=D;window.D=[];return d}'); m = {x['name']: x['value'] for x in c.send('Performance.getMetrics')['metrics']}; busy = '' if not last[0] else f"{(m['TaskDuration'] - last[0][0]) / (m['Timestamp'] - last[0][1]) * 100:.0f}%"; last[0] = (m['TaskDuration'], m['Timestamp']); t = sum(d[0] for d in D) / 1000
-        x = g.evaluate('()=>({p:G.fight.phase+1,loose:G.crash.loose.length,down:G.fight.pillars.filter(q=>!q.up).length,scale:G.scale,geo:G.renderer.info.memory.geometries,tex:G.renderer.info.memory.textures})')
+        x = g.evaluate('()=>({p:G.fight.phase+1,loose:G.crash.loose.length,down:G.fight.pillars.filter(q=>!q.up).length,geo:G.renderer.info.memory.geometries,tex:G.renderer.info.memory.textures})')
         print(f"{name:9} fps {len(D) / t:.0f} late {sum(d[0] > 23 for d in D):3} | busy {busy:4} draw code {sum(d[1] for d in D) / len(D):.1f} ms, draws {sum(d[2] for d in D) / len(D):.0f}, triangles {sum(d[3] for d in D) / len(D) / 1e6:.2f} M | heap {m['JSHeapUsedSize'] / 1e6:.0f} MB, nodes {m['Nodes']:.0f} | {x}", flush=True)
     for ph in range(3):
         for i in range(sec):

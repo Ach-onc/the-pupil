@@ -7,5 +7,5 @@ for order in (sys.argv[1:] or ['2', '1,2']):
     with Page(1920, 1080) as p:
         p.wait_for_function('window.ready'); p.wait_for_timeout(2500); p.mouse.click(5, 5); p.evaluate(JS); print('order', order)
         for ph in order.split(','):
-            p.evaluate('n=>{D.length=0;T0=performance.now();G.begin(n);G.dev.immune=true}', int(ph)); p.wait_for_timeout(9000)
+            p.evaluate('n=>{D.length=0;T0=performance.now();G.begin(n);setTimeout(()=>{G.fight.you.max=G.fight.you.hp=1e6},700)}', int(ph)); p.wait_for_timeout(9000)
             for d in p.evaluate('D'): print('  ', *d)

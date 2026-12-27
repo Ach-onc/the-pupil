@@ -51,11 +51,9 @@ If you win, you get to dance.
 
 The picture flashes red, black and white when he changes and on some heavy hits. If your computer is set to reduce motion, the flashes are off and the shake is small.
 
-The game runs at 60 frames a second to keep laptops cool. **Frame limit** in the settings goes higher, and **Picture detail** makes it sharper or lighter.
+The game runs at 60 frames a second and always in full detail. It wants a proper graphics card, and a laptop should be plugged in.
 
 You carry four pots for health and four for mana. They fill up again between phases, but your health doesn't: you start the next one with what you have left.
-
-**Dev mode** in the menu is for testing and will go away later: shake and impact frames in percent, not dying, starting from any phase, every cutscene and piece of music, how smoothly your last fights ran, and an empty ground to look at the animations, as slowly as you want.
 
 ## Music
 
