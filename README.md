@@ -48,7 +48,11 @@ He arrives by jumping out of the eclipse, and a short scene plays between phases
 
 If you win, you get to dance.
 
-The picture flashes red, black and white when an eye opens and on some heavy hits. If your computer is set to reduce motion, the flashes are off and the shake is small.
+The picture flashes red, black and white when he changes and on some heavy hits. If your computer is set to reduce motion, the flashes are off and the shake is small.
+
+The game runs at 60 frames a second to keep laptops cool. **Frame limit** in the settings goes higher, and **Picture detail** makes it sharper or lighter.
+
+Your health and flasks come back between phases.
 
 **Dev mode** in the menu is for testing and will go away later: shake and impact frames in percent, not dying, starting from any phase, every cutscene and piece of music, and an empty ground to look at the animations, as slowly as you want.
 
@@ -74,4 +78,4 @@ Falling stone and bodies use [Jolt Physics](https://github.com/jrouwe/JoltPhysic
 
 The two fighters are human bodies from [MakeHuman](https://static.makehumancommunity.org/) (CC0), and `tools/people.py` cuts their armour and clothes to fit. The boss's plate is shaped in `tools/boss.py`, and the ornament on it is sculpted by `tools/relief.py`. It needs Blender's Python with the MPFB add-on, but you only have to run it to change how they look.
 
-`tools/bots.js` plays the fight with simulated players for balancing. A bot that always rolls left beats a boss that can't learn more than half the time, and almost never beats the real one. `tools/motion.js` measures how smooth the moves are, `tools/reach.js` checks that every attack can hit, `tools/strip.py` takes film strips of them, and `tools/ink.py` does the same for the impact frames. His entrance and the scenes between phases are in `src/scenes.js`, and `tools/scene.py` films them. The dances are in `src/emotes.js`, filmed by `tools/dance.py`.
+`tools/bots.js` plays the fight with simulated players for balancing. A bot that always rolls left does worse against the real boss than against one that can't learn. `tools/watt.py`, `tools/cost.py` and `tools/hot.py` measure how heavy the game is on the graphics chip and the processor. `tools/motion.js` measures how smooth the moves are, `tools/reach.js` checks that every attack can hit, `tools/strip.py` takes film strips of them, and `tools/ink.py` does the same for the impact frames. His entrance and the scenes between phases are in `src/scenes.js`, and `tools/scene.py` films them. The dances are in `src/emotes.js`, filmed by `tools/dance.py`.

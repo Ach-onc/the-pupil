@@ -4,6 +4,7 @@ export const BOTS = {
   expert:  { react: .20, slip: .04, greed: 2, parry: .35, dir: 'mix', healAt: 45 },
   good:    { react: .25, slip: .12, greed: 2, parry: .12, dir: 'mix', healAt: 50 },
   average: { react: .30, slip: .24, greed: 2, parry: .05, dir: 'mix', healAt: 50 },
+  human:   { react: .40, slip: .42, greed: 3, parry: 0, dir: 'mix', healAt: 50 },     // somebody on their first evening with it
   newbie:  { react: .36, slip: .42, greed: 4, parry: 0, dir: 'back', healAt: 60 },
   lefty:   { react: .25, slip: .12, greed: 2, parry: 0, dir: 'left', healAt: 50 },
   greedy:  { react: .25, slip: .12, greed: 5, parry: 0, dir: 'mix', healAt: 50 },

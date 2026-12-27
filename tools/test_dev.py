@@ -7,7 +7,7 @@ with Page(1280, 720) as p:
     g = p.evaluate; w = p.wait_for_timeout; p.wait_for_function('window.ready', timeout=20000); w(300)
     do = lambda k: p.click(f"#panel [data-do='{k}']"); dev = lambda: p.click('#menu button:has-text("Dev mode")'); shot = lambda n: p.screenshot(path=str(ROOT / f'shots/{n}.png'))
     if sys.argv[1] == 'panel':
-        p.click('#menu button:has-text("Settings")'); ok('no shake or impact sliders in the settings', p.locator('#panel input').count() == 4, p.locator('#panel input').count()); p.click('#panel .back')
+        p.click('#menu button:has-text("Settings")'); ok('no shake or impact sliders in the settings', p.locator('#panel input').count() == 5, p.locator('#panel input').count()); p.click('#panel .back')
         dev(); p.fill('#panel input[name=shake]', '1.5'); p.fill('#panel input[name=ink]', '0.4'); ok('shake and impact in percent', p.locator('#panel output').all_inner_texts() == ['150%', '40%'] and g('G.dev.shake') == 1.5); p.fill('#panel input[name=shake]', '1'); p.fill('#panel input[name=ink]', '1')
         for n, name in ((1, 'one'), (2, 'two'), (3, 'three'), (0, 'title')): do(f'music {n}'); p.wait_for_function('n=>G.sound.playing?.n===n', arg=name, timeout=6000); ok(f'music: {name}', True)
         do('music 4'); w(200); ok('music: dance', g('G.sound.mode') == 4); do('music -1'); w(300); ok('silence', g('!G.sound.playing')); do('immune'); shot('d_panel'); ok("can't die is on", g('G.dev.immune'))
@@ -15,7 +15,7 @@ with Page(1280, 720) as p:
         p.keyboard.press('Escape'); w(400); dev(); ok('also there while paused', p.is_visible('#panel')); do('immune')
         for n in (0, 1, 2):
             do(f'scene {n}'); w(1500); ok(f'cutscene {n} plays', g('G.fight.changing?.to') == n and g('G.state') == 'play'); g('()=>{G.fight.changing.t=G.fight.changing.len-1.4}'); p.wait_for_selector('#panel [data-do]', timeout=9000); ok('and comes back here', g('G.state') == 'title')
-        t = g('localStorage.pupil'); do('scene 3'); p.wait_for_selector('#menu button:has-text("Again")', timeout=9000); ok('you die', True); p.click('#menu button:has-text("Leave")'); w(900); dev(); do('scene 4'); p.wait_for_selector('#end .emote', timeout=9000); import json; ok('you win, and it is not counted', json.loads(t)['wins'] == json.loads(g('localStorage.pupil'))['wins'])
+        t = g('localStorage.pupil'); do('scene 3'); p.wait_for_selector('#menu button:has-text("Again")', timeout=9000); ok('you die', True); p.click('#menu button:has-text("Leave")'); w(900); dev(); do('scene 4'); p.wait_for_selector('#end.won', timeout=9000); import json; ok('you win, and it is not counted', json.loads(t)['wins'] == json.loads(g('localStorage.pupil'))['wins'])
     else:
         dev(); do('ground'); w(900); ok('nobody there', g('G.state') == 'play' and not g('G.boss().group.visible') and p.is_visible('#show') and not g('G.watchers.mesh.visible')); who = int(sys.argv[2])
         g("()=>{G.manual=true;G.S={x:0,y:0,lookX:0,lookY:0,press:null};G.run=n=>{for(let i=0;i<n;i++)G.frame(1/60,G.S)}}"); g('G.frame(1/60,{...G.S,press:"light"})'); g('G.run(4)'); ok('you can swing there yourself', g('G.fight.you.move?.id') == 'light1')
