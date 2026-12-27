@@ -42,7 +42,7 @@ export function sample(keys, t, out, lead = 1) {
 export const copyPose = (a, out = {}) => { for (const n of KEYS) { const o = out[n] ||= [0, 0, 0], s = a[n] || STANCE[n] || [-.1, 1, .3]; for (let c = 0; c < 3; c++) o[c] = s[c]; out[n + '_'] = a[n] ? (a[n + '_'] || 0) : 1; } return out; };
 
 export const HUMAN = { hipW: .10, thigh: .46, shin: .46, spine: .30, chest: .20, shoulder: .19, upper: .30, fore: .28, neck: .15, foot: .08, blade: 1.24, grip: .15 };
-export const PUPIL = { hipW: .095, thigh: .52, shin: .52, spine: .34, chest: .22, shoulder: .22, upper: .37, fore: .36, neck: .17, foot: .08, blade: 1.70, grip: .22 };
+export const PUPIL = { hipW: .095, thigh: .52, shin: .52, spine: .34, chest: .22, shoulder: .245, upper: .37, fore: .36, neck: .17, foot: .08, blade: 1.70, grip: .22 };
 
 export class Rig {
   constructor(size = 1, dims = HUMAN, arms = 2) {

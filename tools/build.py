@@ -13,7 +13,7 @@ def pack():   # both engines compressed, so the page stays small
 def b64(p): return base64.b64encode((R / p).read_bytes()).decode()
 def bundle(entry, minify=True):
     pack()
-    r = subprocess.run([str(ESB), entry, '--bundle', '--format=iife', '--target=es2022', '--log-level=warning', '--loader:.bin=binary', '--loader:.z=binary', '--loader:.efk=binary', '--loader:.png=dataurl', '--external:node:*', '--external:fs', '--external:path', f'--alias:effekseer={V.as_posix()}/effekseer-web', f'--alias:jolt={V.as_posix()}/jolt-physics/dist', '--define:import.meta.url="file:///x.js"', '--log-override:commonjs-variable-in-esm=silent', '--legal-comments=eof'] + (['--minify'] if minify else []),
+    r = subprocess.run([str(ESB), entry, '--bundle', '--format=iife', '--target=es2022', '--log-level=warning', '--loader:.bin=binary', '--loader:.z=binary', '--loader:.efk=binary', '--loader:.png=dataurl', '--loader:.webp=binary', '--external:node:*', '--external:fs', '--external:path', f'--alias:effekseer={V.as_posix()}/effekseer-web', f'--alias:jolt={V.as_posix()}/jolt-physics/dist', '--define:import.meta.url="file:///x.js"', '--log-override:commonjs-variable-in-esm=silent', '--legal-comments=eof'] + (['--minify'] if minify else []),
                        cwd=R, capture_output=True, text=True, encoding='utf-8', env={**os.environ, 'NODE_PATH': str(V / 'node_modules')})
     if r.stderr: print(r.stderr)
     if r.returncode: sys.exit(1)
